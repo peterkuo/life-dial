@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#F3F0E8">
+  <meta name="apple-mobile-web-app-title" content="Life Dial">
+  <meta name="application-name" content="Life Dial">
+  <meta name="description" content="Pass-and-play blind estimation ratchet dial trivia game. 2–8 players, 88 timeless real-world specs, WebAudio mechanical ticks, custom question paste, offline-ready.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Life Dial">
+  <meta property="og:description" content="Pass-and-play blind estimation ratchet dial trivia game. 2–8 players, 88 timeless real-world specs, WebAudio mechanical ticks, custom question paste, offline-ready.">
+  <meta property="og:url" content="https://peterkuo.github.io/life-dial/">
+  <meta property="og:image" content="https://peterkuo.github.io/life-dial/icons/app-512.png">
+  <meta name="twitter:card" content="summary">
+  <title>Life Dial</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/life-dial/">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./game-data.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong class="brand-name" id="brandName">Life Dial</strong>
+        <small class="release" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> by TaiOne</small>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Reset game" title="Reset" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Sound on" aria-pressed="true" title="Sound">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button class="icon-btn help-btn" id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="mainStage">
+      <!-- ==================== SCREEN 1: SETUP ==================== -->
+      <section id="screen-setup" class="screen active" aria-labelledby="setupHeading">
+        <div class="hero">
+          <div class="hero-plate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M12 3v1.5M21 12h-1.5M12 21v-1.5M3 12h1.5"/></svg>
+            <span id="setupBadge" data-ui="badge">Blind Spec Estimate · Ratchet Dial</span>
+          </div>
+          <h1 class="hero-sub" id="setupHeading" data-ui="subtitle">Dial in your instinct on real-world numbers, then reveal who nails it</h1>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-ui="cfgPlayers">Players / Teams</span>
+            <span class="panel-hint" id="playerCountHint" data-ui="playerCountHint">2–8 players · Tap name to edit</span>
+          </div>
+
+          <div class="players-row">
+            <div class="stepper-ctrl" dir="ltr">
+              <button class="step-btn" id="btnPMinus" type="button" aria-label="Decrease players">−</button>
+              <output class="step-val" id="valPlayers" for="btnPMinus btnPPlus">4</output>
+              <button class="step-btn" id="btnPPlus" type="button" aria-label="Increase players">+</button>
+            </div>
+            <div class="round-picker" role="group" aria-labelledby="roundsLabel">
+              <span class="mini-label" id="roundsLabel" data-ui="roundsLabel">Rounds</span>
+              <div class="seg-group" id="roundsGroup">
+                <button type="button" class="seg-btn" data-rounds="3">3</button>
+                <button type="button" class="seg-btn active" data-rounds="5">5</button>
+                <button type="button" class="seg-btn" data-rounds="7">7</button>
+                <button type="button" class="seg-btn" data-rounds="10">10</button>
+                <button type="button" class="seg-btn" data-rounds="all" id="btnRoundAll">All</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-chips" id="playerChips"></div>
+
+          <label class="toggle-row" for="chkBlindMode">
+            <span class="toggle-copy">
+              <strong data-ui="blindLabel">Hide others’ guesses</strong>
+              <small data-ui="blindSub">Pass-and-play privacy until the reveal</small>
+            </span>
+            <input type="checkbox" id="chkBlindMode" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-ui="choosePack">Question Pack</span>
+            <span class="panel-hint mono" id="packCountHint">88 items</span>
+          </div>
+          <div class="pack-grid" id="packGrid"></div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="btn btn-primary" id="btnStartGame" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <span data-ui="startBtn">Start Dialing</span>
+          </button>
+          <button class="btn btn-secondary" id="btnShareApp" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span data-ui="shareBtn">Share Game</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: RATCHET DIAL PLAY ==================== -->
+      <section id="screen-play" class="screen" hidden aria-labelledby="questionText">
+        <div class="play-meta">
+          <div class="meta-left">
+            <span class="q-index mono" id="qProgress" dir="ltr">Q 1 / 5</span>
+            <span class="pack-tag" id="qPackTag">All Topics</span>
+          </div>
+          <span class="locked-summary mono" id="lockedSummary" dir="ltr">Locked 0 / 4</span>
+        </div>
+
+        <div class="turn-strip" id="turnStrip" role="list"></div>
+
+        <article class="prompt-card">
+          <div class="active-player-line">
+            <span class="player-dot" id="activePlayerDot" aria-hidden="true"></span>
+            <span id="turnLabel">Player 1’s turn</span>
+          </div>
+          <h2 class="question-text" id="questionText">—</h2>
+          <div class="readout-frame" dir="ltr">
+            <output class="readout-num mono" id="dialReadout">0</output>
+            <span class="readout-unit" id="readoutUnit">g</span>
+          </div>
+          <div class="range-caption mono" id="rangeCaption" dir="ltr">Range 0 – 100 g</div>
+        </article>
+
+        <div class="dial-stage">
+          <div class="dial-wrap" id="dialWrap">
+            <canvas id="dialCanvas" width="320" height="320" role="slider" tabindex="0" aria-label="Ratchet dial value"></canvas>
+            <div class="dial-center-readout" aria-hidden="true">
+              <span class="center-value mono" id="dialCenterVal" dir="ltr">0</span>
+              <span class="center-hint" id="dialHint" data-ui="dialHint">Drag the dial to turn · Or tap ± controls below</span>
+            </div>
+          </div>
+
+          <div class="scrubber-box">
+            <label class="scrubber-label" for="quickScrubber">
+              <span data-ui="quickScrubLabel">Quick range scrubber</span>
+              <span class="mono" id="scrubStepHint" dir="ltr">step 1</span>
+            </label>
+            <input type="range" id="quickScrubber" class="range-slider" min="0" max="100" step="1" value="50">
+          </div>
+
+          <div class="nudge-row" dir="ltr">
+            <button type="button" class="nudge-btn" id="btnStepDownBig" aria-label="Decrease 10 steps">−10</button>
+            <button type="button" class="nudge-btn" id="btnStepDown" aria-label="Decrease 1 step">−</button>
+            <button type="button" class="nudge-btn" id="btnStepUp" aria-label="Increase 1 step">+</button>
+            <button type="button" class="nudge-btn" id="btnStepUpBig" aria-label="Increase 10 steps">+10</button>
+          </div>
+        </div>
+
+        <div class="play-footer">
+          <button class="btn btn-primary" id="btnLockGuess" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span id="btnLockText">Lock Estimate</span>
+          </button>
+          <p class="others-note" id="othersLockedNote" hidden></p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: REVEAL ==================== -->
+      <section id="screen-reveal" class="screen" hidden aria-labelledby="revealAnswerVal">
+        <div class="play-meta">
+          <span class="q-index mono" id="revProgress" dir="ltr">Q 1 / 5</span>
+          <span class="pack-tag" id="revPackTag">—</span>
+        </div>
+
+        <div class="answer-card">
+          <p class="answer-q" id="revQuestionText">—</p>
+          <div class="answer-headline">
+            <span class="answer-lbl" data-ui="answerLabel">Correct Answer</span>
+            <div class="answer-value-row" dir="ltr">
+              <strong class="answer-val mono" id="revealAnswerVal">0</strong>
+              <span class="answer-unit" id="revealAnswerUnit">g</span>
+            </div>
+          </div>
+          <p class="answer-note" id="revealNote">—</p>
+        </div>
+
+        <div class="panel ruler-panel">
+          <svg id="revealRuler" class="reveal-ruler" viewBox="0 0 640 210" role="img" aria-label="Scale comparison showing correct answer line and player guesses"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="result-list" id="revealResults"></div>
+        </div>
+
+        <button class="btn btn-primary" id="btnNextQuestion" type="button">
+          <span id="btnNextQText">Next Question</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 4: FINAL SUMMARY ==================== -->
+      <section id="screen-summary" class="screen" hidden aria-labelledby="championName">
+        <div class="champion-card">
+          <div class="crown-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 18L3 7l5 4 4-6 4 6 5-4-2 11"/></svg>
+          </div>
+          <p class="champion-eyebrow" id="winnerEyebrow" data-ui="winnerEyebrow">Life Dial Champion</p>
+          <h2 class="champion-name" id="championName">—</h2>
+          <p class="champion-stats mono" id="championStats">—</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-ui="standingsTitle">Final Standings</span>
+          </div>
+          <div class="result-list" id="summaryList"></div>
+        </div>
+
+        <div class="action-stack">
+          <button class="btn btn-primary" id="btnPlayAgain" type="button">
+            <span data-ui="playAgainBtn">Play Again (New Questions)</span>
+          </button>
+          <button class="btn btn-secondary" id="btnShareResult" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-ui="shareResultBtn">Copy / Share Standings</span>
+          </button>
+          <button class="btn btn-ghost" id="btnBackSetup" type="button">
+            <span data-ui="backSetupBtn">Back to Setup</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pass-the-device Curtain Modal -->
+  <div class="modal-backdrop" id="passModal" hidden role="dialog" aria-modal="true" aria-labelledby="passTitle">
+    <div class="modal-card">
+      <div class="modal-icon-circle" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h3 class="modal-title" id="passTitle" data-ui="passTitle">Locked! Pass to the next player</h3>
+      <p class="modal-sub" id="passSub">—</p>
+      <button class="btn btn-primary" id="btnPassConfirm" type="button">
+        <span id="btnPassConfirmText">Ready</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Rename Player Modal -->
+  <div class="modal-backdrop" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameHeading">
+    <div class="modal-card">
+      <span class="modal-badge-num mono" id="renameBadge">01</span>
+      <h3 class="modal-title" id="renameHeading" data-ui="renameTitle">Edit Player / Team Name</h3>
+      <input type="text" class="rename-input" id="renameInput" maxlength="16" autocomplete="off">
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost" id="btnRenameCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-primary" id="btnRenameSave" type="button" data-ui="save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div class="modal-backdrop" id="restartModal" hidden role="dialog" aria-modal="true" aria-labelledby="restartHeading">
+    <div class="modal-card">
+      <h3 class="modal-title" id="restartHeading" data-ui="restartTitle">End current game?</h3>
+      <p class="modal-sub" data-ui="restartSub">Current guesses and scores will be cleared and you’ll return to setup.</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost" id="btnRestartCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-primary" id="btnRestartConfirm" type="button" data-ui="restartConfirm">Back to Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Info Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-header">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-sections" id="guideContent"></div>
+
+    <details id="customPack">
+      <summary><span id="customSummary" data-ui="customSummary">Paste Custom Question List</span> <small id="customStatus" class="custom-status"></small></summary>
+      <p id="customHint" class="custom-hint" data-ui="customHint"></p>
+      <textarea id="customInput" class="custom-textarea" rows="5" spellcheck="false" autocomplete="off"></textarea>
+      <p id="customError" class="custom-error" role="alert" hidden></p>
+      <div class="custom-actions">
+        <button id="btnCustomSample" class="custom-btn" type="button" data-ui="customSample">Insert Sample</button>
+        <button id="btnCustomSave" class="custom-btn custom-btn-primary" type="button" data-ui="customApply">Save Custom Pack</button>
+        <button id="btnCustomClear" class="custom-btn" type="button" data-ui="customClear">Clear</button>
+      </div>
+    </details>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates">Your browser checks for updates when you open this page.</p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="life-dial.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp">Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.</p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint">Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.</p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple">In Safari, tap Share → Add to Home Screen → Add.</p>
+    <h3>Android</h3>
+    <p data-text="installAndroid">In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.</p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author">TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.</p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+        <a id="feedbackLink" href="https://peterkuo.github.io/webApps/feedback/?app=life-dial&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / Suggest / Wishlist</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="error-boundary" id="errorBoundary" role="alert" aria-live="assertive" hidden>
+    <p class="error-boundary-msg" id="errorBoundaryMsg">Something unexpected happened. You can reload or reset saved settings.</p>
+    <div class="error-boundary-actions">
+      <button class="error-btn error-btn-primary" id="btnErrorReload" type="button">Reload</button>
+      <button class="error-btn" id="btnErrorReset" type="button">Reset Settings</button>
+      <button class="error-btn error-btn-close" id="btnErrorClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
+</body>
+</html>

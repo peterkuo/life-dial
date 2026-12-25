@@ -1,0 +1,4813 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#F3F0E8">
+  <meta name="apple-mobile-web-app-title" content="Life Dial">
+  <meta name="application-name" content="Life Dial">
+  <meta name="description" content="Pass-and-play blind estimation ratchet dial trivia game. 2–8 players, 88 timeless real-world specs, WebAudio mechanical ticks, custom question paste, offline-ready.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Life Dial">
+  <meta property="og:description" content="Pass-and-play blind estimation ratchet dial trivia game. 2–8 players, 88 timeless real-world specs, WebAudio mechanical ticks, custom question paste, offline-ready.">
+  <meta property="og:url" content="https://peterkuo.github.io/life-dial/">
+  <meta property="og:image" content="https://peterkuo.github.io/life-dial/icons/app-512.png">
+  <meta name="twitter:card" content="summary">
+  <title>Life Dial</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #F3F0E8;
+  --surface: #FFFFFF;
+  --surface-2: #EAE5D9;
+  --surface-3: #DFD8C8;
+  --ink: #171614;
+  --muted: #5C574E;
+  --line: #D4CEC0;
+  --line-strong: #9B9382;
+  --accent: #B9381E;
+  --accent-hover: #9E2E17;
+  --accent-soft: #F9EAE6;
+  --ok: #2D6A4F;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 12px;
+  --shadow: 0 1px 2px rgba(23, 22, 20, 0.06), 0 6px 20px rgba(23, 22, 20, 0.05);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+}
+
+/* ==================== TOP BAR ==================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.release {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: text;
+}
+
+.beta-tag {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.help-btn {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 150px;
+  min-height: var(--tap-min);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ==================== SCREENS & PANELS ==================== */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px 2px;
+}
+
+.hero-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hero-sub {
+  margin: 0;
+  font-size: clamp(1.22rem, 4.2vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.panel-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ==================== SETUP CONTROLS ==================== */
+.players-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stepper-ctrl {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.step-btn {
+  min-width: 48px;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.step-btn:hover {
+  background: var(--surface-2);
+}
+
+.step-btn:disabled {
+  color: var(--line-strong);
+  cursor: not-allowed;
+}
+
+.step-val {
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: var(--surface);
+  height: 48px;
+  line-height: 48px;
+  border-inline: 1px solid var(--line);
+}
+
+.round-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mini-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.seg-group {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: 2px;
+  gap: 2px;
+}
+
+.seg-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.player-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 8px;
+}
+
+.player-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+  min-width: 0;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.player-chip:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.chip-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  cursor: pointer;
+  position: relative;
+}
+
+.toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-copy strong {
+  font-size: 0.9rem;
+}
+
+.toggle-copy small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.toggle-row input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.toggle-track {
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.toggle-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  transition: transform 150ms ease;
+}
+
+.toggle-row input:checked + .toggle-track {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.toggle-row input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(20px);
+}
+
+html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(-20px);
+}
+
+.toggle-row input:focus-visible + .toggle-track {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+}
+
+.pack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  min-height: 68px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pack-card:hover {
+  border-color: var(--line-strong);
+}
+
+.pack-card.active {
+  background: var(--surface);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.pack-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pack-card strong {
+  font-size: 0.92rem;
+}
+
+.pack-card-cnt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.pack-card small {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.setup-actions, .action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ==================== BUTTONS ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  width: 100%;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+/* ==================== SCREEN 2: PLAY / DIAL ==================== */
+.play-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.meta-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.q-index {
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.pack-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.locked-summary {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.turn-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.turn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.turn-pill .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.turn-pill.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.turn-pill.done {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.prompt-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.active-player-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.player-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.question-text {
+  margin: 0;
+  font-size: clamp(1.18rem, 4.2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  max-width: 34ch;
+}
+
+.readout-frame {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 18px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg);
+  min-width: min(100%, 220px);
+}
+
+.readout-num {
+  font-size: clamp(1.9rem, 7vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.readout-unit {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.range-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.dial-stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.dial-wrap {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#dialCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 50%;
+}
+
+#dialCanvas.dragging {
+  cursor: grabbing;
+}
+
+.dial-center-readout {
+  position: absolute;
+  inset: 28%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  gap: 3px;
+}
+
+.center-value {
+  font-size: clamp(1.2rem, 4.4vw, 1.55rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.center-hint {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: var(--muted);
+  max-width: 12ch;
+}
+
+.scrubber-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scrubber-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.range-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+}
+
+.range-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.nudge-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.nudge-btn {
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.nudge-btn:hover {
+  background: var(--surface-2);
+}
+
+.nudge-btn:active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.play-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.others-note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ==================== SCREEN 3: REVEAL ==================== */
+.answer-card {
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow);
+}
+
+.answer-q {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.answer-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.answer-lbl {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.answer-value-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.answer-val {
+  font-size: clamp(2.1rem, 8vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--accent);
+}
+
+.answer-unit {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.answer-note {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+.ruler-panel {
+  padding: 12px 10px;
+}
+
+.reveal-ruler {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.result-row.winner {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.res-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.res-rank {
+  width: 24px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.res-color {
+  width: 10px;
+  height: 28px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.res-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.res-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.res-name {
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.res-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.res-tag.bonus {
+  background: var(--ok);
+}
+
+.res-detail {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.res-right {
+  text-align: end;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.res-guess {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.res-pts {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ==================== SCREEN 4: SUMMARY ==================== */
+.champion-card {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 24px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow);
+}
+
+.crown-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.champion-eyebrow {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.champion-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 6vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.champion-stats {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ==================== MODALS & DIALOG ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(23, 22, 20, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-card {
+  width: min(100%, 380px);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.modal-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-badge-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.modal-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.rename-input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.modal-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+dialog#helpDialog {
+  width: min(calc(100% - 24px), 540px);
+  max-height: min(88dvh, 760px);
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 18px 20px 22px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+dialog#helpDialog::backdrop {
+  background: rgba(23, 22, 20, 0.5);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#close {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.guide-sections p {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+#customPack, #versions {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+#customPack summary, #versions summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.custom-status {
+  margin-inline-start: 6px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.custom-hint {
+  margin: 8px 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.custom-textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.custom-error {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.custom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.custom-btn {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.custom-btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+#update {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+
+#offline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin: 6px 0;
+}
+
+#offline small {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+#helpDialog h3 {
+  margin: 12px 0 4px;
+  font-size: 0.9rem;
+}
+
+#helpDialog p {
+  font-size: 0.86rem;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#pastVersions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+#pastVersions li > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#pastVersions li > span {
+  display: flex;
+  gap: 10px;
+}
+
+#pastVersions a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#helpDialog footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+.footer-links a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 0.78rem;
+}
+
+/* ==================== TOAST & ERROR BOUNDARY ==================== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  transform: translate(-50%, 16px);
+  background: var(--ink);
+  color: var(--surface);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  max-width: calc(100% - 32px);
+  text-align: center;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.error-boundary {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  z-index: 80;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.error-boundary-msg {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.error-boundary-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.error-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  background: transparent;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.error-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .players-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .round-picker {
+    justify-content: space-between;
+  }
+  .pack-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dial-wrap {
+    width: min(100%, 272px);
+  }
+}
+
+@media (max-height: 440px) and (orientation: landscape) {
+  .app-shell {
+    max-width: 820px;
+  }
+  .dial-wrap {
+    width: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong class="brand-name" id="brandName">Life Dial</strong>
+        <small class="release" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> by TaiOne</small>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Reset game" title="Reset" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Sound on" aria-pressed="true" title="Sound">
+          <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="iconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button class="icon-btn help-btn" id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main id="mainStage">
+      <!-- ==================== SCREEN 1: SETUP ==================== -->
+      <section id="screen-setup" class="screen active" aria-labelledby="setupHeading">
+        <div class="hero">
+          <div class="hero-plate">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M12 3v1.5M21 12h-1.5M12 21v-1.5M3 12h1.5"/></svg>
+            <span id="setupBadge" data-ui="badge">Blind Spec Estimate · Ratchet Dial</span>
+          </div>
+          <h1 class="hero-sub" id="setupHeading" data-ui="subtitle">Dial in your instinct on real-world numbers, then reveal who nails it</h1>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-ui="cfgPlayers">Players / Teams</span>
+            <span class="panel-hint" id="playerCountHint" data-ui="playerCountHint">2–8 players · Tap name to edit</span>
+          </div>
+
+          <div class="players-row">
+            <div class="stepper-ctrl" dir="ltr">
+              <button class="step-btn" id="btnPMinus" type="button" aria-label="Decrease players">−</button>
+              <output class="step-val" id="valPlayers" for="btnPMinus btnPPlus">4</output>
+              <button class="step-btn" id="btnPPlus" type="button" aria-label="Increase players">+</button>
+            </div>
+            <div class="round-picker" role="group" aria-labelledby="roundsLabel">
+              <span class="mini-label" id="roundsLabel" data-ui="roundsLabel">Rounds</span>
+              <div class="seg-group" id="roundsGroup">
+                <button type="button" class="seg-btn" data-rounds="3">3</button>
+                <button type="button" class="seg-btn active" data-rounds="5">5</button>
+                <button type="button" class="seg-btn" data-rounds="7">7</button>
+                <button type="button" class="seg-btn" data-rounds="10">10</button>
+                <button type="button" class="seg-btn" data-rounds="all" id="btnRoundAll">All</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-chips" id="playerChips"></div>
+
+          <label class="toggle-row" for="chkBlindMode">
+            <span class="toggle-copy">
+              <strong data-ui="blindLabel">Hide others’ guesses</strong>
+              <small data-ui="blindSub">Pass-and-play privacy until the reveal</small>
+            </span>
+            <input type="checkbox" id="chkBlindMode" checked>
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-ui="choosePack">Question Pack</span>
+            <span class="panel-hint mono" id="packCountHint">88 items</span>
+          </div>
+          <div class="pack-grid" id="packGrid"></div>
+        </div>
+
+        <div class="setup-actions">
+          <button class="btn btn-primary" id="btnStartGame" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <span data-ui="startBtn">Start Dialing</span>
+          </button>
+          <button class="btn btn-secondary" id="btnShareApp" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            <span data-ui="shareBtn">Share Game</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: RATCHET DIAL PLAY ==================== -->
+      <section id="screen-play" class="screen" hidden aria-labelledby="questionText">
+        <div class="play-meta">
+          <div class="meta-left">
+            <span class="q-index mono" id="qProgress" dir="ltr">Q 1 / 5</span>
+            <span class="pack-tag" id="qPackTag">All Topics</span>
+          </div>
+          <span class="locked-summary mono" id="lockedSummary" dir="ltr">Locked 0 / 4</span>
+        </div>
+
+        <div class="turn-strip" id="turnStrip" role="list"></div>
+
+        <article class="prompt-card">
+          <div class="active-player-line">
+            <span class="player-dot" id="activePlayerDot" aria-hidden="true"></span>
+            <span id="turnLabel">Player 1’s turn</span>
+          </div>
+          <h2 class="question-text" id="questionText">—</h2>
+          <div class="readout-frame" dir="ltr">
+            <output class="readout-num mono" id="dialReadout">0</output>
+            <span class="readout-unit" id="readoutUnit">g</span>
+          </div>
+          <div class="range-caption mono" id="rangeCaption" dir="ltr">Range 0 – 100 g</div>
+        </article>
+
+        <div class="dial-stage">
+          <div class="dial-wrap" id="dialWrap">
+            <canvas id="dialCanvas" width="320" height="320" role="slider" tabindex="0" aria-label="Ratchet dial value"></canvas>
+            <div class="dial-center-readout" aria-hidden="true">
+              <span class="center-value mono" id="dialCenterVal" dir="ltr">0</span>
+              <span class="center-hint" id="dialHint" data-ui="dialHint">Drag the dial to turn · Or tap ± controls below</span>
+            </div>
+          </div>
+
+          <div class="scrubber-box">
+            <label class="scrubber-label" for="quickScrubber">
+              <span data-ui="quickScrubLabel">Quick range scrubber</span>
+              <span class="mono" id="scrubStepHint" dir="ltr">step 1</span>
+            </label>
+            <input type="range" id="quickScrubber" class="range-slider" min="0" max="100" step="1" value="50">
+          </div>
+
+          <div class="nudge-row" dir="ltr">
+            <button type="button" class="nudge-btn" id="btnStepDownBig" aria-label="Decrease 10 steps">−10</button>
+            <button type="button" class="nudge-btn" id="btnStepDown" aria-label="Decrease 1 step">−</button>
+            <button type="button" class="nudge-btn" id="btnStepUp" aria-label="Increase 1 step">+</button>
+            <button type="button" class="nudge-btn" id="btnStepUpBig" aria-label="Increase 10 steps">+10</button>
+          </div>
+        </div>
+
+        <div class="play-footer">
+          <button class="btn btn-primary" id="btnLockGuess" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span id="btnLockText">Lock Estimate</span>
+          </button>
+          <p class="others-note" id="othersLockedNote" hidden></p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: REVEAL ==================== -->
+      <section id="screen-reveal" class="screen" hidden aria-labelledby="revealAnswerVal">
+        <div class="play-meta">
+          <span class="q-index mono" id="revProgress" dir="ltr">Q 1 / 5</span>
+          <span class="pack-tag" id="revPackTag">—</span>
+        </div>
+
+        <div class="answer-card">
+          <p class="answer-q" id="revQuestionText">—</p>
+          <div class="answer-headline">
+            <span class="answer-lbl" data-ui="answerLabel">Correct Answer</span>
+            <div class="answer-value-row" dir="ltr">
+              <strong class="answer-val mono" id="revealAnswerVal">0</strong>
+              <span class="answer-unit" id="revealAnswerUnit">g</span>
+            </div>
+          </div>
+          <p class="answer-note" id="revealNote">—</p>
+        </div>
+
+        <div class="panel ruler-panel">
+          <svg id="revealRuler" class="reveal-ruler" viewBox="0 0 640 210" role="img" aria-label="Scale comparison showing correct answer line and player guesses"></svg>
+        </div>
+
+        <div class="panel">
+          <div class="result-list" id="revealResults"></div>
+        </div>
+
+        <button class="btn btn-primary" id="btnNextQuestion" type="button">
+          <span id="btnNextQText">Next Question</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 4: FINAL SUMMARY ==================== -->
+      <section id="screen-summary" class="screen" hidden aria-labelledby="championName">
+        <div class="champion-card">
+          <div class="crown-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18"/><path d="M5 18L3 7l5 4 4-6 4 6 5-4-2 11"/></svg>
+          </div>
+          <p class="champion-eyebrow" id="winnerEyebrow" data-ui="winnerEyebrow">Life Dial Champion</p>
+          <h2 class="champion-name" id="championName">—</h2>
+          <p class="champion-stats mono" id="championStats">—</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title" data-ui="standingsTitle">Final Standings</span>
+          </div>
+          <div class="result-list" id="summaryList"></div>
+        </div>
+
+        <div class="action-stack">
+          <button class="btn btn-primary" id="btnPlayAgain" type="button">
+            <span data-ui="playAgainBtn">Play Again (New Questions)</span>
+          </button>
+          <button class="btn btn-secondary" id="btnShareResult" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-ui="shareResultBtn">Copy / Share Standings</span>
+          </button>
+          <button class="btn btn-ghost" id="btnBackSetup" type="button">
+            <span data-ui="backSetupBtn">Back to Setup</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Pass-the-device Curtain Modal -->
+  <div class="modal-backdrop" id="passModal" hidden role="dialog" aria-modal="true" aria-labelledby="passTitle">
+    <div class="modal-card">
+      <div class="modal-icon-circle" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h3 class="modal-title" id="passTitle" data-ui="passTitle">Locked! Pass to the next player</h3>
+      <p class="modal-sub" id="passSub">—</p>
+      <button class="btn btn-primary" id="btnPassConfirm" type="button">
+        <span id="btnPassConfirmText">Ready</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Rename Player Modal -->
+  <div class="modal-backdrop" id="renameModal" hidden role="dialog" aria-modal="true" aria-labelledby="renameHeading">
+    <div class="modal-card">
+      <span class="modal-badge-num mono" id="renameBadge">01</span>
+      <h3 class="modal-title" id="renameHeading" data-ui="renameTitle">Edit Player / Team Name</h3>
+      <input type="text" class="rename-input" id="renameInput" maxlength="16" autocomplete="off">
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost" id="btnRenameCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-primary" id="btnRenameSave" type="button" data-ui="save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div class="modal-backdrop" id="restartModal" hidden role="dialog" aria-modal="true" aria-labelledby="restartHeading">
+    <div class="modal-card">
+      <h3 class="modal-title" id="restartHeading" data-ui="restartTitle">End current game?</h3>
+      <p class="modal-sub" data-ui="restartSub">Current guesses and scores will be cleared and you’ll return to setup.</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost" id="btnRestartCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-primary" id="btnRestartConfirm" type="button" data-ui="restartConfirm">Back to Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Info Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-header">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="guide-sections" id="guideContent"></div>
+
+    <details id="customPack">
+      <summary><span id="customSummary" data-ui="customSummary">Paste Custom Question List</span> <small id="customStatus" class="custom-status"></small></summary>
+      <p id="customHint" class="custom-hint" data-ui="customHint"></p>
+      <textarea id="customInput" class="custom-textarea" rows="5" spellcheck="false" autocomplete="off"></textarea>
+      <p id="customError" class="custom-error" role="alert" hidden></p>
+      <div class="custom-actions">
+        <button id="btnCustomSample" class="custom-btn" type="button" data-ui="customSample">Insert Sample</button>
+        <button id="btnCustomSave" class="custom-btn custom-btn-primary" type="button" data-ui="customApply">Save Custom Pack</button>
+        <button id="btnCustomClear" class="custom-btn" type="button" data-ui="customClear">Clear</button>
+      </div>
+    </details>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author">TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.</p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
+        <a id="feedbackLink" href="https://peterkuo.github.io/webApps/feedback/?app=life-dial&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / Suggest / Wishlist</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="error-boundary" id="errorBoundary" role="alert" aria-live="assertive" hidden>
+    <p class="error-boundary-msg" id="errorBoundaryMsg">Something unexpected happened. You can reload or reset saved settings.</p>
+    <div class="error-boundary-actions">
+      <button class="error-btn error-btn-primary" id="btnErrorReload" type="button">Reload</button>
+      <button class="error-btn" id="btnErrorReset" type="button">Reset Settings</button>
+      <button class="error-btn error-btn-close" id="btnErrorClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// All 18 locales keep complete shared shell/help/update/history/attribution/feedback strings.
+// Full bilingual gameplay UI (zh-TW & en) and 88 real-world trivia questions live in game-data.js.
+const messages = {
+  "en": {
+    "name": "English",
+    "moreApps": "More apps by TaiOne ↗",
+    "feedback": "Report issue / Suggest / Wishlist",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "feedback": "回報問題／建議／敲碗",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "feedback": "反馈问题／建议／许愿",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "feedback": "不具合報告／ご提案／要望",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "feedback": "오류 제보 / 제안 / 요청",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "moreApps": "Más apps de TaiOne ↗",
+    "feedback": "Informar error / Sugerencia / Idea",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "feedback": "Relatar problema / Sugestão / Ideia",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "moreApps": "Autres apps de TaiOne ↗",
+    "feedback": "Signaler un bug / Suggestion / Idée",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "moreApps": "Altre app di TaiOne ↗",
+    "feedback": "Segnala problema / Suggerimento",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "feedback": "Сообщить об ошибке / Идея",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "feedback": "Sorun bildir / Öneri / İstek",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "feedback": "إبلاغ عن مشكلة / اقتراح",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "moreApps": "TaiOne के और ऐप देखें ↗",
+    "feedback": "समस्या रिपोर्ट / सुझाव / अनुरोध",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "feedback": "সমস্যা জানান / পরামর্শ / অনুরোধ",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "feedback": "Laporkan masalah / Saran / Ide",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "feedback": "Báo lỗi / Góp ý / Đề xuất",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Life Dial: 88 timeless, inflation-proof real-world specification trivia items.
+// No volatile market prices — only physical constants, official dimensions, net weights, and geography.
+const PLAYER_COLORS = [
+  '#1D4E89', // Navy ink
+  '#2D6A4F', // Forest green
+  '#A45D1D', // Ochre
+  '#5B4B8A', // Slate violet
+  '#0E6B74', // Deep teal
+  '#7A2E4D', // Plum
+  '#6B6B1E', // Olive brass
+  '#3D4043'  // Graphite
+];
+
+const PACK_ORDER = ['all', 'taiwan', 'food', 'sports', 'science', 'world'];
+
+const QUESTIONS = [
+  // === Taiwan Daily & Geography (20) ===
+  {
+    id: 'tw-101', pack: 'taiwan', min: 200, max: 900, step: 1, answer: 508,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '台北 101（含塔尖）的總高度', en: 'Total height of Taipei 101 (to spire tip)' },
+    note: { 'zh-TW': '含尖塔 508 公尺；屋頂高度則為 449.2 公尺。', en: '508 m to the spire tip; roof height is 449.2 m.' }
+  },
+  {
+    id: 'tw-fwy1', pack: 'taiwan', min: 200, max: 600, step: 1, answer: 374,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '台灣國道一號（中山高）主線全長', en: 'Mainline length of Taiwan Freeway No. 1' },
+    note: { 'zh-TW': '基隆至高雄端主線約 374.3 公里。', en: 'Runs from Keelung to Kaohsiung (~374.3 km).' }
+  },
+  {
+    id: 'tw-yushan', pack: 'taiwan', min: 2500, max: 5000, step: 2, answer: 3952,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '玉山主峰的海拔高度', en: 'Elevation of Yushan (Jade Mountain) main peak' },
+    note: { 'zh-TW': '東北亞最高峰之一，官方海拔 3,952 公尺。', en: 'Official surveyed elevation is 3,952 m.' }
+  },
+  {
+    id: 'tw-len', pack: 'taiwan', min: 200, max: 600, step: 1, answer: 394,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '台灣本島最北端到最南端的直線距離', en: 'North-to-south length of Taiwan main island' },
+    note: { 'zh-TW': '富貴角到鵝鑾鼻南北長約 394 公里，東西最寬約 144 公里。', en: 'Roughly 394 km north-south and 144 km east-west.' }
+  },
+  {
+    id: 'tw-hsuehshan', pack: 'taiwan', min: 5, max: 25, step: 0.1, answer: 12.9,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '國道五號雪山隧道的總長度', en: 'Length of Taiwan’s Hsuehshan Tunnel' },
+    note: { 'zh-TW': '全長 12.9 公里，為台灣最長的公路隧道。', en: 'At 12.9 km, it is Taiwan’s longest road tunnel.' }
+  },
+  {
+    id: 'tw-sml', pack: 'taiwan', min: 2, max: 20, step: 0.1, answer: 7.9,
+    unit: { 'zh-TW': '平方公里', en: 'km²' },
+    q: { 'zh-TW': '日月潭滿水位時的湖面面積', en: 'Surface area of Sun Moon Lake at full level' },
+    note: { 'zh-TW': '滿水位面積約 7.93 平方公里。', en: 'Covers about 7.93 km² at full water level.' }
+  },
+  {
+    id: 'tw-penghu', pack: 'taiwan', min: 1000, max: 4500, step: 2, answer: 2494,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '澎湖跨海大橋的總長度', en: 'Total length of the Penghu Great Bridge' },
+    note: { 'zh-TW': '改建後跨白沙與西嶼，全長 2,494 公尺。', en: 'Connects Baisha and Xiyu over 2,494 m.' }
+  },
+  {
+    id: 'tw-thsr', pack: 'taiwan', min: 200, max: 500, step: 1, answer: 350,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '台灣高鐵（南港至左營）營運路線全長', en: 'Route length of Taiwan High Speed Rail (Nangang–Zuoying)' },
+    note: { 'zh-TW': '路線總長約 349.5 公里，通稱 350 公里。', en: 'Approximately 349.5 km from Nangang to Zuoying.' }
+  },
+  {
+    id: 'tw-area', pack: 'taiwan', min: 20000, max: 60000, step: 100, answer: 35900,
+    unit: { 'zh-TW': '平方公里', en: 'km²' },
+    q: { 'zh-TW': '台灣本島面積（不含離島，約略整百）', en: 'Land area of Taiwan main island (approx.)' },
+    note: { 'zh-TW': '台灣本島約 35,880 平方公里（含離島總面積約 36,197 km²）。', en: 'Main island is ~35,880 km² (~36,197 km² with outlying islands).' }
+  },
+  {
+    id: 'tw-volt', pack: 'taiwan', min: 80, max: 240, step: 1, answer: 110,
+    unit: { 'zh-TW': '伏特', en: 'V' },
+    q: { 'zh-TW': '台灣一般家用雙孔插座的標準電壓', en: 'Standard household wall outlet voltage in Taiwan' },
+    note: { 'zh-TW': '台灣採 110 V / 60 Hz（大型冷氣常見 220 V）。', en: 'Standard outlets use 110 V at 60 Hz.' }
+  },
+  {
+    id: 'tw-coin10', pack: 'taiwan', min: 2, max: 15, step: 0.1, answer: 7.5,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一枚新台幣 10 元硬幣的標準重量', en: 'Standard weight of a Taiwan NT$10 coin' },
+    note: { 'zh-TW': '中央銀行公告：直徑 26 mm，重 7.5 公克。', en: 'Central Bank spec: 26 mm diameter, 7.5 g weight.' }
+  },
+  {
+    id: 'tw-coin50d', pack: 'taiwan', min: 18, max: 38, step: 0.5, answer: 28,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一枚新台幣 50 元硬幣的直徑', en: 'Diameter of a Taiwan NT$50 coin' },
+    note: { 'zh-TW': '50 元硬幣直徑 28 毫米，重量 10 公克。', en: 'Measures 28 mm across and weighs 10 g.' }
+  },
+  {
+    id: 'tw-coin1', pack: 'taiwan', min: 1, max: 10, step: 0.1, answer: 3.8,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一枚新台幣 1 元硬幣的標準重量', en: 'Standard weight of a Taiwan NT$1 coin' },
+    note: { 'zh-TW': '直徑 20 毫米，銅合金鑄造，重 3.8 公克。', en: '20 mm diameter, weighing 3.8 g.' }
+  },
+  {
+    id: 'tw-coin5', pack: 'taiwan', min: 1, max: 10, step: 0.1, answer: 4.4,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一枚新台幣 5 元硬幣的標準重量', en: 'Standard weight of a Taiwan NT$5 coin' },
+    note: { 'zh-TW': '直徑 22 毫米，重量 4.4 公克。', en: '22 mm diameter, weighing 4.4 g.' }
+  },
+  {
+    id: 'tw-bill1000', pack: 'taiwan', min: 110, max: 200, step: 1, answer: 160,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一張新台幣 1,000 元紙鈔的長邊寬度', en: 'Length (long side) of a Taiwan NT$1,000 bill' },
+    note: { 'zh-TW': '尺寸為 160 × 70 毫米（百元鈔較短為 145 毫米）。', en: '160 × 70 mm (NT$100 bill is 145 × 70 mm).' }
+  },
+  {
+    id: 'tw-bill100', pack: 'taiwan', min: 110, max: 185, step: 1, answer: 145,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一張新台幣 100 元紙鈔的長邊寬度', en: 'Length (long side) of a Taiwan NT$100 bill' },
+    note: { 'zh-TW': '每升一級面額加長 5 mm：100元145、500元155、1000元160 mm。', en: 'NT$100 is 145 × 70 mm; NT$500 is 155 mm; NT$1,000 is 160 mm.' }
+  },
+  {
+    id: 'tw-receipt', pack: 'taiwan', min: 35, max: 90, step: 1, answer: 57,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '台灣電子發票證明聯的標準寬度', en: 'Standard paper width of a Taiwan e-invoice receipt' },
+    note: { 'zh-TW': '財政部規定熱感應電子發票證明聯固定寬 57 mm。', en: 'Standard thermal roll width is fixed at 57 mm.' }
+  },
+  {
+    id: 'tw-zip', pack: 'taiwan', min: 3, max: 10, step: 1, answer: 6,
+    unit: { 'zh-TW': '碼', en: 'digits' },
+    q: { 'zh-TW': '台灣郵遞區號（3+3 新制）的完整位數', en: 'Digits in Taiwan’s full 3+3 postal code' },
+    note: { 'zh-TW': '中華郵政自 2020 年起全面推行 6 碼（3+3）郵遞區號。', en: 'Chunghwa Post upgraded from 5 to 6 digits (3+3) in 2020.' }
+  },
+  {
+    id: 'tw-mrt-bl', pack: 'taiwan', min: 10, max: 40, step: 1, answer: 23,
+    unit: { 'zh-TW': '站', en: 'stations' },
+    q: { 'zh-TW': '台北捷運板南線（藍線）的營運車站總數', en: 'Number of stations on Taipei MRT Bannan (Blue) Line' },
+    note: { 'zh-TW': '自頂埔站至南港展覽館站，共 23 座車站。', en: '23 stations running from Dingpu to Taipei Nangang Exhibition Center.' }
+  },
+  {
+    id: 'tw-eluanbi', pack: 'taiwan', min: 10, max: 45, step: 0.2, answer: 21.4,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '墾丁鵝鑾鼻燈塔的塔身高度', en: 'Tower height of Eluanbi Lighthouse in Kenting' },
+    note: { 'zh-TW': '塔高 21.4 公尺，燈高則距高潮面 56.4 公尺。', en: 'Tower height is 21.4 m (focal plane 56.4 m above sea level).' }
+  },
+
+  // === Food, Net Weight & Volume (18) ===
+  {
+    id: 'fd-science', pack: 'food', min: 15, max: 90, step: 1, answer: 40,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一包原味「科學麵」（單包袋裝）的淨重', en: 'Net weight of a classic pack of Taiwan Science Noodles' },
+    note: { 'zh-TW': '台灣共同童年回憶，經典單包淨重 40 公克。', en: 'The iconic crunchy dry ramen snack weighs 40 g per pack.' }
+  },
+  {
+    id: 'fd-can', pack: 'food', min: 200, max: 500, step: 5, answer: 330,
+    unit: { 'zh-TW': '毫升', en: 'ml' },
+    q: { 'zh-TW': '一罐標準細高易開罐鋁罐飲料的容量', en: 'Volume of a standard sleek aluminum soda can' },
+    note: { 'zh-TW': '亞洲與歐洲標準鋁罐為 330 ml（美規多為 355 ml）。', en: 'Standard metric aluminum cans hold 330 ml.' }
+  },
+  {
+    id: 'fd-ricecup', pack: 'food', min: 100, max: 300, step: 5, answer: 180,
+    unit: { 'zh-TW': '毫升', en: 'ml' },
+    q: { 'zh-TW': '台灣傳統電鍋附贈量米杯（1 合）的平口容量', en: 'Volume of a traditional 1-go rice cooker measuring cup' },
+    note: { 'zh-TW': '阿嬤煮飯神準的秘密：1 量米杯 = 180 ml（國際量杯為 240 ml）。', en: 'A classic East Asian rice cup holds 180 ml (vs 240 ml US cup).' }
+  },
+  {
+    id: 'fd-rice-wt', pack: 'food', min: 80, max: 220, step: 1, answer: 145,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '平平一量米杯（180 ml）生白米的大約重量', en: 'Weight of 1 level rice cup (180 ml) of uncooked white rice' },
+    note: { 'zh-TW': '因米粒間有空隙，生米約重 140～150 公克（中值 145 g）。', en: 'Uncooked rice weighs ~145 g per 180 ml cup due to air gaps.' }
+  },
+  {
+    id: 'fd-tbsp', pack: 'food', min: 5, max: 30, step: 1, answer: 15,
+    unit: { 'zh-TW': '毫升', en: 'ml' },
+    q: { 'zh-TW': '料理用一標準大湯匙（1 tbsp）的容量', en: 'Volume of one standard tablespoon (1 tbsp)' },
+    note: { 'zh-TW': '標準 1 大匙 = 15 ml，等於 3 小茶匙。', en: '1 metric tablespoon equals 15 ml (3 teaspoons).' }
+  },
+  {
+    id: 'fd-tsp', pack: 'food', min: 2, max: 15, step: 0.5, answer: 5,
+    unit: { 'zh-TW': '毫升', en: 'ml' },
+    q: { 'zh-TW': '料理用一標準小茶匙（1 tsp）的容量', en: 'Volume of one standard teaspoon (1 tsp)' },
+    note: { 'zh-TW': '標準 1 小茶匙 = 5 ml。', en: '1 metric teaspoon holds exactly 5 ml.' }
+  },
+  {
+    id: 'fd-catty', pack: 'food', min: 300, max: 1000, step: 5, answer: 600,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '傳統市場「1 台斤」等於幾公克', en: 'Weight of 1 Taiwanese catty (taicin) in grams' },
+    note: { 'zh-TW': '1 台斤 = 16 台兩 = 600 公克（香港市斤約 604.8 g）。', en: '1 Taiwanese catty equals 600 g (16 taels).' }
+  },
+  {
+    id: 'fd-tael', pack: 'food', min: 15, max: 70, step: 0.5, answer: 37.5,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '傳統市場「1 台兩」等於幾公克', en: 'Weight of 1 Taiwanese tael in grams' },
+    note: { 'zh-TW': '600 公克 ÷ 16 = 37.5 公克。', en: '600 g divided by 16 equals 37.5 g.' }
+  },
+  {
+    id: 'fd-oolong', pack: 'food', min: 65, max: 100, step: 1, answer: 95,
+    unit: { 'zh-TW': '°C', en: '°C' },
+    q: { 'zh-TW': '沖泡台灣高山烏龍茶的常見建議熱水溫度', en: 'Recommended water temperature for brewing oolong tea' },
+    note: { 'zh-TW': '烏龍茶多建議 90～100 °C（常見 95 °C），能完整釋放茶香。', en: 'Oolong is typically brewed around 95 °C to open the leaves.' }
+  },
+  {
+    id: 'fd-egg', pack: 'food', min: 35, max: 90, step: 1, answer: 60,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一顆台灣標準 M 號洗選雞蛋（含殼）大約重量', en: 'Average weight of one standard medium hen egg (with shell)' },
+    note: { 'zh-TW': 'CNS 分級 M 級約 54～60 公克，料理換算常取 60 g（去殼約 50 g）。', en: 'Standard cooking egg weighs ~60 g with shell (~50 g edible).' }
+  },
+  {
+    id: 'fd-wine', pack: 'food', min: 500, max: 1200, step: 10, answer: 750,
+    unit: { 'zh-TW': '毫升', en: 'ml' },
+    q: { 'zh-TW': '一瓶標準葡萄酒玻璃瓶的容量', en: 'Volume of a standard glass wine bottle' },
+    note: { 'zh-TW': '全球通用標準瓶為 750 ml（約可倒 5 杯）。', en: 'Standard wine bottle holds 750 ml (about five glasses).' }
+  },
+  {
+    id: 'fd-yakult', pack: 'food', min: 50, max: 200, step: 5, answer: 100,
+    unit: { 'zh-TW': '毫升', en: 'ml' },
+    q: { 'zh-TW': '一瓶經典小瓶養樂多的標準容量', en: 'Volume of one classic small bottle of Yakult' },
+    note: { 'zh-TW': '台灣經典原味小瓶為 100 毫升（部分海外版為 65 ml）。', en: 'Taiwan’s classic Yakult bottle contains 100 ml.' }
+  },
+  {
+    id: 'fd-uni-noodle', pack: 'food', min: 50, max: 140, step: 1, answer: 85,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一包經典袋裝「統一肉燥麵」的總淨重', en: 'Net weight of a classic pack of Uni-President Minced Pork Noodles' },
+    note: { 'zh-TW': '經典單包袋裝含調味油包總重 85 公克。', en: 'Standard single bag including seasoning packets weighs 85 g.' }
+  },
+  {
+    id: 'fd-weilih', pack: 'food', min: 55, max: 145, step: 1, answer: 90,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一包經典袋裝「維力炸醬麵」的總淨重', en: 'Net weight of a classic pack of Wei Lih Jah Jan Mein' },
+    note: { 'zh-TW': '乾吃加湯兩吃經典袋裝淨重 90 公克。', en: 'Classic single dry-and-soup noodle packet weighs 90 g.' }
+  },
+  {
+    id: 'fd-boba', pack: 'food', min: 400, max: 1000, step: 10, answer: 700,
+    unit: { 'zh-TW': '毫升', en: 'ml' },
+    q: { 'zh-TW': '台灣手搖飲「大杯（L）」最常見的標準容量', en: 'Standard cup volume for a Large (L) Taiwanese bubble tea' },
+    note: { 'zh-TW': '大杯多為 700 ml，中杯則多為 500 ml。', en: 'Most shops use 700 ml for Large and 500 ml for Medium.' }
+  },
+  {
+    id: 'fd-kuai', pack: 'food', min: 25, max: 100, step: 1, answer: 52,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一包經典綠色乖乖（奶油椰子標準袋裝）的淨重', en: 'Net weight of a classic green pack of Taiwan Kuai Kuai' },
+    note: { 'zh-TW': '機房鎮煞必備經典包裝為 52 公克。', en: 'The lucky server-room snack standard bag weighs 52 g.' }
+  },
+  {
+    id: 'fd-microwave', pack: 'food', min: 900, max: 3500, step: 10, answer: 2450,
+    unit: { 'zh-TW': 'MHz', en: 'MHz' },
+    q: { 'zh-TW': '家用微波爐加熱食物時最常見的標準微波頻率', en: 'Operating frequency of a typical household microwave oven' },
+    note: { 'zh-TW': '2,450 MHz（2.45 GHz）恰好在工業科學醫療 ISM 頻段。', en: '2,450 MHz (2.45 GHz) sits in the unlicensed ISM band.' }
+  },
+  {
+    id: 'fd-milk', pack: 'food', min: 900, max: 1150, step: 2, answer: 1030,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '1 公升鮮奶（不含瓶重）的實際重量', en: 'Weight of 1 liter of fresh cow’s milk (excluding bottle)' },
+    note: { 'zh-TW': '鮮奶密度約 1.03 g/ml，比純水略重約 30 公克。', en: 'Milk has a density of ~1.03 g/ml, heavier than water.' }
+  },
+
+  // === Sports & Standard Specs (16) ===
+  {
+    id: 'sp-bball', pack: 'sports', min: 350, max: 950, step: 5, answer: 625,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一顆標準 7 號男子籃球的比賽重量', en: 'Weight of a regulation size 7 men’s basketball' },
+    note: { 'zh-TW': 'FIBA 標準範圍 600～650 公克（中值 625 g）。', en: 'FIBA regulation weight is 600–650 g (midpoint 625 g).' }
+  },
+  {
+    id: 'sp-hoop', pack: 'sports', min: 240, max: 380, step: 1, answer: 305,
+    unit: { 'zh-TW': '公分', en: 'cm' },
+    q: { 'zh-TW': '標準籃球比賽的籃框離地高度', en: 'Regulation basketball rim height above the floor' },
+    note: { 'zh-TW': '10 英尺換算為 304.8 公分（通稱 305 cm）。', en: 'Exactly 10 feet, or 304.8 cm (305 cm).' }
+  },
+  {
+    id: 'sp-soccer', pack: 'sports', min: 250, max: 650, step: 5, answer: 430,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一顆標準 5 號比賽用足球的重量', en: 'Weight of a regulation size 5 soccer ball' },
+    note: { 'zh-TW': 'FIFA 規定開賽前球重 410～450 公克（中值 430 g）。', en: 'FIFA specifies 410–450 g (midpoint 430 g).' }
+  },
+  {
+    id: 'sp-shuttle', pack: 'sports', min: 2, max: 12, step: 0.1, answer: 5.1,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一顆標準比賽用羽毛球的重量', en: 'Weight of a regulation badminton shuttlecock' },
+    note: { 'zh-TW': 'BWF 標準為 4.74～5.50 公克（中值約 5.1 g）。', en: 'BWF regulation is 4.74–5.50 g (midpoint ~5.1 g).' }
+  },
+  {
+    id: 'sp-pingpong', pack: 'sports', min: 28, max: 54, step: 0.5, answer: 40,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一顆標準比賽用桌球（乒乓球）的直徑', en: 'Diameter of a regulation table tennis ball' },
+    note: { 'zh-TW': '2000 年起自 38 mm 擴大為 40 mm，以增加回合觀賞性。', en: 'Increased from 38 mm to 40 mm in 2000.' }
+  },
+  {
+    id: 'sp-golf', pack: 'sports', min: 25, max: 75, step: 0.1, answer: 45.9,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一顆標準高爾夫球的重量上限', en: 'Maximum legal weight of a golf ball' },
+    note: { 'zh-TW': '規則上限為 1.62 盎司（約 45.93 公克）。', en: 'Limited to 1.62 oz, or 45.93 g.' }
+  },
+  {
+    id: 'sp-pitch', pack: 'sports', min: 12, max: 26, step: 0.02, answer: 18.44,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '標準棒球場投手板前緣到本壘板尖端的距離', en: 'Distance from pitching rubber to home plate in baseball' },
+    note: { 'zh-TW': '60 英尺 6 英寸，精確等於 18.44 公尺。', en: 'Exactly 60 ft 6 in, or 18.44 m.' }
+  },
+  {
+    id: 'sp-tennis', pack: 'sports', min: 35, max: 90, step: 0.5, answer: 58,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一顆標準比賽用網球的重量', en: 'Weight of a regulation tennis ball' },
+    note: { 'zh-TW': 'ITF 標準為 56.0～59.4 公克（中值約 58 g）。', en: 'ITF specification is 56.0–59.4 g.' }
+  },
+  {
+    id: 'sp-pool', pack: 'sports', min: 25, max: 100, step: 1, answer: 50,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '標準奧運長池游泳池的水道長度', en: 'Length of an Olympic long-course swimming pool' },
+    note: { 'zh-TW': '長 50 公尺、寬 25 公尺，水深至少 2 公尺。', en: '50 m long by 25 m wide, minimum 2 m deep.' }
+  },
+  {
+    id: 'sp-marathon', pack: 'sports', min: 30, max: 55, step: 0.05, answer: 42.2,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '全程馬拉松（Full Marathon）官方標準距離', en: 'Official distance of a full marathon' },
+    note: { 'zh-TW': '精確長度為 42.195 公里（26 英里 385 碼）。', en: 'Precisely 42.195 km (26 miles 385 yards).' }
+  },
+  {
+    id: 'sp-straight', pack: 'sports', min: 50, max: 130, step: 0.2, answer: 84.4,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '標準 400 公尺田徑跑道的單側直道長度', en: 'Length of one straightaway on a 400 m track' },
+    note: { 'zh-TW': '兩側直道各 84.39 m，其餘為兩段半圓彎道。', en: 'Each straightaway measures 84.39 m.' }
+  },
+  {
+    id: 'sp-volley-m', pack: 'sports', min: 200, max: 280, step: 1, answer: 243,
+    unit: { 'zh-TW': '公分', en: 'cm' },
+    q: { 'zh-TW': '標準男子排球比賽的球網高度', en: 'Men’s regulation volleyball net height' },
+    note: { 'zh-TW': '男子組 243 公分；女子組則為 224 公分。', en: 'Men’s net is 243 cm; women’s net is 224 cm.' }
+  },
+  {
+    id: 'sp-volley-w', pack: 'sports', min: 190, max: 260, step: 1, answer: 224,
+    unit: { 'zh-TW': '公分', en: 'cm' },
+    q: { 'zh-TW': '標準女子排球比賽的球網高度', en: 'Women’s regulation volleyball net height' },
+    note: { 'zh-TW': '比男子組低 19 公分，官方標準 224 公分。', en: 'Official height is 224 cm (19 cm lower than men’s).' }
+  },
+  {
+    id: 'sp-badminton-w', pack: 'sports', min: 4, max: 10, step: 0.1, answer: 6.1,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '標準羽毛球「雙打」場地的寬度', en: 'Width of a doubles badminton court' },
+    note: { 'zh-TW': '雙打寬 6.1 公尺（單打為 5.18 公尺）；全長皆為 13.4 公尺。', en: '6.1 m wide for doubles (5.18 m for singles); 13.4 m long.' }
+  },
+  {
+    id: 'sp-goal-w', pack: 'sports', min: 4, max: 12, step: 0.02, answer: 7.32,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '標準足球場球門（兩門柱內緣）的寬度', en: 'Inside width of a regulation soccer goal' },
+    note: { 'zh-TW': '即 8 碼 = 7.32 公尺；橫樑下緣高 2.44 公尺（8 英尺）。', en: '8 yards (7.32 m) wide by 8 feet (2.44 m) tall.' }
+  },
+  {
+    id: 'sp-baseball', pack: 'sports', min: 90, max: 220, step: 1, answer: 145,
+    unit: { 'zh-TW': '公克', en: 'g' },
+    q: { 'zh-TW': '一顆標準比賽用硬式棒球的重量', en: 'Weight of a regulation hardball baseball' },
+    note: { 'zh-TW': 'MLB 規定 141.7～148.8 公克（5～5.25 盎司，中值 145 g）。', en: '5 to 5.25 oz (141.7–148.8 g; midpoint 145 g).' }
+  },
+
+  // === Science & Cross-Generation Trivia (18) ===
+  {
+    id: 'sc-sound', pack: 'science', min: 200, max: 500, step: 1, answer: 343,
+    unit: { 'zh-TW': '公尺/秒', en: 'm/s' },
+    q: { 'zh-TW': '聲音在 20 °C 乾燥空氣中的傳播速度', en: 'Speed of sound in dry air at 20 °C' },
+    note: { 'zh-TW': '約 343 公尺/秒（每 3 秒大約走 1 公里，可拿來估閃電距離）。', en: '~343 m/s, roughly 1 km every 3 seconds.' }
+  },
+  {
+    id: 'sc-earth-r', pack: 'science', min: 3000, max: 12000, step: 10, answer: 6370,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '地球的平均半徑（約略整十）', en: 'Mean radius of Earth (nearest 10 km)' },
+    note: { 'zh-TW': '官方平均半徑為 6,371 公里。', en: 'Official mean radius is 6,371 km.' }
+  },
+  {
+    id: 'sc-moon', pack: 'science', min: 150000, max: 600000, step: 500, answer: 384500,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '地球到月球的平均軌道距離', en: 'Average distance from Earth to the Moon' },
+    note: { 'zh-TW': '精確平均距離約 384,400 公里（大約繞地球 9.6 圈）。', en: '384,400 km — nearly 30 Earth diameters away.' }
+  },
+  {
+    id: 'sc-temp', pack: 'science', min: 34, max: 40, step: 0.1, answer: 37.0,
+    unit: { 'zh-TW': '°C', en: '°C' },
+    q: { 'zh-TW': '醫學教科書定義的人體標準核心體溫', en: 'Classic textbook normal human core body temperature' },
+    note: { 'zh-TW': '傳統基準為 37.0 °C（實際個人日常常落於 36.1～37.2 °C）。', en: 'Traditional benchmark is 37.0 °C (98.6 °F).' }
+  },
+  {
+    id: 'sc-a4-l', pack: 'science', min: 220, max: 380, step: 1, answer: 297,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一張標準 A4 影印紙的長邊長度', en: 'Long side of a standard A4 sheet of paper' },
+    note: { 'zh-TW': 'ISO 216 規定 A4 為 210 × 297 毫米（長寬比恰好 √2）。', en: 'ISO 216 defines A4 as 210 × 297 mm (ratio ≈ √2).' }
+  },
+  {
+    id: 'sc-a4-w', pack: 'science', min: 150, max: 280, step: 1, answer: 210,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一張標準 A4 影印紙的短邊寬度', en: 'Short side of a standard A4 sheet of paper' },
+    note: { 'zh-TW': '對折一次剛好成為 A5（148 × 210 mm）。', en: 'Folded in half, it forms an A5 sheet (148 × 210 mm).' }
+  },
+  {
+    id: 'sc-rubik', pack: 'science', min: 12, max: 42, step: 1, answer: 26,
+    unit: { 'zh-TW': '塊', en: 'pieces' },
+    q: { 'zh-TW': '一顆 3×3 魔術方塊總共有幾塊外層可見小方塊', en: 'Visible outer cubies in a 3×3 Rubik’s Cube' },
+    note: { 'zh-TW': '3³ − 1 = 26 塊（8 個角塊＋12 個邊塊＋6 個中心塊）。', en: '26 pieces (8 corners + 12 edges + 6 centers).' }
+  },
+  {
+    id: 'sc-piano', pack: 'science', min: 60, max: 112, step: 1, answer: 88,
+    unit: { 'zh-TW': '鍵', en: 'keys' },
+    q: { 'zh-TW': '一架標準現代鋼琴的琴鍵總數', en: 'Total number of keys on a standard modern piano' },
+    note: { 'zh-TW': '52 顆白鍵加上 36 顆黑鍵，共 88 鍵。', en: '52 white keys plus 36 black keys.' }
+  },
+  {
+    id: 'sc-violin', pack: 'science', min: 40, max: 80, step: 0.5, answer: 59,
+    unit: { 'zh-TW': '公分', en: 'cm' },
+    q: { 'zh-TW': '一把標準 4/4 成人小提琴的總長度', en: 'Overall length of a full-size (4/4) violin' },
+    note: { 'zh-TW': '全琴長約 59 公分，琴身箱體約 35.6 公分。', en: 'About 59 cm overall (body length ~35.6 cm).' }
+  },
+  {
+    id: 'sc-bones', pack: 'science', min: 150, max: 280, step: 1, answer: 206,
+    unit: { 'zh-TW': '塊', en: 'bones' },
+    q: { 'zh-TW': '成年人全身的標準骨骼總數', en: 'Total number of bones in an adult human body' },
+    note: { 'zh-TW': '嬰兒出生時約 300 塊，長大融合後成為 206 塊。', en: 'Babies are born with ~300 bones, fusing into 206.' }
+  },
+  {
+    id: 'sc-35mm', pack: 'science', min: 20, max: 52, step: 0.5, answer: 36,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '相機「全片幅（35 mm）」感光元件的寬度', en: 'Width of a full-frame (35 mm) camera sensor' },
+    note: { 'zh-TW': '片幅尺寸為 36 × 24 毫米（對角線約 43.3 mm）。', en: 'Full-frame format measures 36 × 24 mm.' }
+  },
+  {
+    id: 'sc-ping', pack: 'science', min: 1.5, max: 6, step: 0.01, answer: 3.31,
+    unit: { 'zh-TW': '平方公尺', en: 'm²' },
+    q: { 'zh-TW': '買房裝潢常說的「1 坪」等於幾平方公尺', en: 'Square meters in 1 Taiwanese ping' },
+    note: { 'zh-TW': '精確值約 3.3058 平方公尺（1 m² ≈ 0.3025 坪）。', en: 'Exactly 400/121 ≈ 3.3058 m².' }
+  },
+  {
+    id: 'sc-mile', pack: 'science', min: 1.0, max: 2.5, step: 0.01, answer: 1.61,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '英美常見的「1 英里（mile）」等於幾公里', en: 'Kilometers in 1 statute mile' },
+    note: { 'zh-TW': '精確等於 1.609344 公里。', en: 'Defined as 1.609344 km.' }
+  },
+  {
+    id: 'sc-abszero', pack: 'science', min: -350, max: -150, step: 1, answer: -273,
+    unit: { 'zh-TW': '°C', en: '°C' },
+    q: { 'zh-TW': '物理學「絕對零度」大約是攝氏幾度', en: 'Absolute zero temperature in degrees Celsius' },
+    note: { 'zh-TW': '0 K 精確等於 −273.15 °C。', en: '0 Kelvin is exactly −273.15 °C.' }
+  },
+  {
+    id: 'sc-sunlight', pack: 'science', min: 2, max: 20, step: 0.1, answer: 8.3,
+    unit: { 'zh-TW': '分鐘', en: 'min' },
+    q: { 'zh-TW': '太陽光從太陽表面抵達地球大約需要幾分鐘', en: 'Time for sunlight to travel from the Sun to Earth' },
+    note: { 'zh-TW': '約 499 秒（8 分 19 秒 ≈ 8.3 分鐘）。', en: 'About 499 seconds (8 minutes 19 seconds).' }
+  },
+  {
+    id: 'sc-taichih', pack: 'science', min: 1.5, max: 5, step: 0.05, answer: 3.3,
+    unit: { 'zh-TW': '台尺', en: 'ft (TW)' },
+    q: { 'zh-TW': '裝潢師傅說的「1 公尺」大約等於幾台尺', en: 'Taiwanese feet (tai-chi) in 1 meter' },
+    note: { 'zh-TW': '1 台尺 = 10/33 公尺 ≈ 30.3 公分，所以 1 公尺 = 3.3 台尺。', en: '1 Taiwanese foot ≈ 30.3 cm, so 1 m = 3.3 tai-chi.' }
+  },
+  {
+    id: 'sc-aa', pack: 'science', min: 30, max: 70, step: 0.5, answer: 50.5,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一顆標準 3 號（AA）圓筒電池的總長度', en: 'Length of a standard AA cylindrical battery' },
+    note: { 'zh-TW': 'IEC 國際標準：長 50.5 mm、直徑 14.5 mm。', en: 'IEC spec: 50.5 mm long by 14.5 mm diameter.' }
+  },
+  {
+    id: 'sc-card', pack: 'science', min: 60, max: 115, step: 0.2, answer: 85.6,
+    unit: { 'zh-TW': '毫米', en: 'mm' },
+    q: { 'zh-TW': '一張標準信用卡／悠遊卡（ID-1）的長邊寬度', en: 'Width of a standard credit card (ISO ID-1)' },
+    note: { 'zh-TW': 'ISO/IEC 7810 標準尺寸為 85.60 × 53.98 毫米。', en: 'ISO/IEC 7810 standard is 85.60 × 53.98 mm.' }
+  },
+
+  // === World Geography & Engineering (16) ===
+  {
+    id: 'wd-everest', pack: 'world', min: 7000, max: 10500, step: 1, answer: 8849,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '聖母峰（珠穆朗瑪峰）官方公告海拔高度', en: 'Official elevation of Mount Everest' },
+    note: { 'zh-TW': '2020 年聯合測繪公布雪蓋高程 8,848.86 公尺（約 8,849 m）。', en: 'Joint 2020 survey set snow height at 8,848.86 m.' }
+  },
+  {
+    id: 'wd-mariana', pack: 'world', min: 8000, max: 14000, step: 20, answer: 10980,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '馬里亞納海溝挑戰者深淵的最大水深', en: 'Maximum depth of Challenger Deep (Mariana Trench)' },
+    note: { 'zh-TW': '公認深度約 10,984 公尺，比聖母峰還深兩公里多。', en: 'Roughly 10,984 m — deeper than Everest is tall.' }
+  },
+  {
+    id: 'wd-skytree', pack: 'world', min: 400, max: 900, step: 1, answer: 634,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '日本東京晴空塔（Tokyo Skytree）含天線高度', en: 'Total height of Tokyo Skytree' },
+    note: { 'zh-TW': '634 在日語諧音讀作「武藏（Mu-sa-shi）」。', en: '634 m — a pun on old province name Musashi.' }
+  },
+  {
+    id: 'wd-eiffel', pack: 'world', min: 200, max: 450, step: 1, answer: 330,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '巴黎艾菲爾鐵塔（含現行廣播天線）總高度', en: 'Total height of the Eiffel Tower (with antenna)' },
+    note: { 'zh-TW': '2022 年換裝新天線後達 330 公尺（夏天熱脹還會再高約 15 cm）。', en: '330 m after the 2022 radio antenna upgrade.' }
+  },
+  {
+    id: 'wd-burj', pack: 'world', min: 600, max: 1100, step: 1, answer: 828,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '杜拜哈里發塔（Burj Khalifa）的總高度', en: 'Total height of the Burj Khalifa in Dubai' },
+    note: { 'zh-TW': '共 163 層樓、總高 828 公尺。', en: 'Stands 828 m tall with 163 floors.' }
+  },
+  {
+    id: 'wd-liberty', pack: 'world', min: 20, max: 95, step: 1, answer: 46,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '美國自由女神雕像本體（不含基座）的高度', en: 'Height of the Statue of Liberty (statue only, no pedestal)' },
+    note: { 'zh-TW': '腳底到火炬頂為 46 公尺；連基座總高 93 公尺。', en: '46 m from heel to torch (93 m including pedestal).' }
+  },
+  {
+    id: 'wd-pisa', pack: 'world', min: 30, max: 90, step: 0.1, answer: 56.7,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '義大利比薩斜塔較高一側的塔身高度', en: 'Height of the Leaning Tower of Pisa (high side)' },
+    note: { 'zh-TW': '高邊 56.67 公尺，低邊 55.86 公尺。', en: '56.67 m on the high side, 55.86 m on the low side.' }
+  },
+  {
+    id: 'wd-panama', pack: 'world', min: 40, max: 150, step: 1, answer: 82,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '連接太平洋與大西洋的巴拿馬運河全長', en: 'Total length of the Panama Canal' },
+    note: { 'zh-TW': '全長約 82 公里（船隻通過通常需 8～10 小時）。', en: 'Approximately 82 km long.' }
+  },
+  {
+    id: 'wd-suez', pack: 'world', min: 100, max: 300, step: 1, answer: 193,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '埃及蘇伊士運河的總長度', en: 'Total length of the Suez Canal' },
+    note: { 'zh-TW': '連接地中海與紅海，全長約 193.3 公里。', en: 'Runs roughly 193.3 km between the Mediterranean and Red Sea.' }
+  },
+  {
+    id: 'wd-chunnel', pack: 'world', min: 25, max: 80, step: 0.5, answer: 50.5,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '英法海底隧道（Channel Tunnel）的總長度', en: 'Total length of the Channel Tunnel (Chunnel)' },
+    note: { 'zh-TW': '總長 50.45 公里，其中 37.9 公里位於海床下方。', en: '50.45 km total, with 37.9 km under the English Channel.' }
+  },
+  {
+    id: 'wd-fuji', pack: 'world', min: 2500, max: 4800, step: 2, answer: 3776,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '日本最高峰富士山的海拔高度', en: 'Elevation of Mount Fuji in Japan' },
+    note: { 'zh-TW': '官方標高 3,776 公尺，比玉山略矮 176 公尺。', en: '3,776 m tall — 176 m lower than Taiwan’s Yushan.' }
+  },
+  {
+    id: 'wd-equator', pack: 'world', min: 25000, max: 55000, step: 50, answer: 40075,
+    unit: { 'zh-TW': '公里', en: 'km' },
+    q: { 'zh-TW': '地球赤道的圓周總長度', en: 'Circumference of Earth at the equator' },
+    note: { 'zh-TW': '赤道周長約 40,075 公里（經線周長略短為 40,008 km）。', en: '40,075 km at the equator (meridional is 40,008 km).' }
+  },
+  {
+    id: 'wd-goldengate', pack: 'world', min: 600, max: 2000, step: 5, answer: 1280,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '舊金山金門大橋的中央主跨距長度', en: 'Main span length of the Golden Gate Bridge' },
+    note: { 'zh-TW': '兩座橋塔之間主跨距為 1,280 公尺（全橋長 2,737 m）。', en: '1,280 m between the two towers (2,737 m total).' }
+  },
+  {
+    id: 'wd-sydney', pack: 'world', min: 35, max: 110, step: 1, answer: 65,
+    unit: { 'zh-TW': '公尺', en: 'm' },
+    q: { 'zh-TW': '澳洲雪梨歌劇院最高貝殼帆頂的高度', en: 'Height of the tallest roof shell of Sydney Opera House' },
+    note: { 'zh-TW': '最高帆頂達 65 公尺（大約 22 層樓高）。', en: 'Reaches 65 m above sea level.' }
+  },
+  {
+    id: 'wd-berlin', pack: 'world', min: 1960, max: 2010, step: 1, answer: 1989, isYear: true,
+    unit: { 'zh-TW': '年', en: 'year' },
+    q: { 'zh-TW': '德國柏林圍牆倒塌的西元年分', en: 'Year the Berlin Wall fell' },
+    note: { 'zh-TW': '發生於 1989 年 11 月 9 日。', en: 'Opened on November 9, 1989.' }
+  },
+  {
+    id: 'wd-apollo11', pack: 'world', min: 1950, max: 1995, step: 1, answer: 1969, isYear: true,
+    unit: { 'zh-TW': '年', en: 'year' },
+    q: { 'zh-TW': '美國阿波羅 11 號完成人類首次登月的年分', en: 'Year Apollo 11 landed the first humans on the Moon' },
+    note: { 'zh-TW': '阿姆斯壯於 1969 年 7 月 20 日踏上月球。', en: 'Neil Armstrong stepped onto the Moon on July 20, 1969.' }
+  }
+];
+
+const GAME_UI = {
+  'zh-TW': {
+    appName: '生活神算',
+    badge: '盲估規格 · 棘輪轉盤對決',
+    subtitle: '憑生活經驗轉出答案，掀牌瞬間高低立判',
+    cfgPlayers: '玩家／隊伍',
+    playerCountHint: '2–8 位 · 點名稱可編輯',
+    defaultPlayer: '玩家 {n}',
+    choosePack: '選擇題庫',
+    packCount: '{n} 題',
+    packs: {
+      all: ['綜合挑戰', '88 題跨世代規格全收錄'],
+      taiwan: ['台灣日常', '101、國道、硬幣與量測'],
+      food: ['飲食淨重', '科學麵、量米杯與台斤'],
+      sports: ['運動規格', '球重、框高與場地尺寸'],
+      science: ['物理常識', '聲速、A4 紙與人體冷知識'],
+      world: ['世界工程', '高山、運河、名塔與年份'],
+      custom: ['自訂題庫', '貼上的專屬題目清單']
+    },
+    roundsLabel: '本局題數',
+    roundAll: '全部',
+    roundN: '{n} 題',
+    blindLabel: '隱藏他人估計',
+    blindSub: '單機傳看防抄答案，開獎時才一起揭曉',
+    startBtn: '開始盲估',
+    shareBtn: '分享遊戲',
+    questionOf: '第 {i} / {total} 題',
+    turnOf: '輪到 {name} 盲估',
+    lockedCount: '已鎖定 {done} / {total}',
+    rangeLabel: '範圍',
+    dialHint: '拖曳轉盤旋轉 · 或用下方按鍵微調',
+    quickScrubLabel: '快速粗調刻度條',
+    lockBtn: '鎖定估計值：{val} {unit}',
+    lockNextBtn: '鎖定並交給下一位',
+    revealBtn: '全員完成 · 掀牌揭曉！',
+    passTitle: '已鎖定，請傳給下一位',
+    passSub: '已保密 {prev} 的數值',
+    passNext: '輪到 {name}，開始調整',
+    alreadyLocked: '已鎖定（點可重調）',
+    reopenEdit: '重調',
+    lockedBadge: '已鎖定',
+    othersLockedNote: '已有 {n} 位標記在轉盤外環',
+    answerLabel: '正確答案',
+    closestBadge: '本題最神準',
+    exactBonus: '精準命中 +30',
+    errPct: '誤差 {v}%',
+    errAbs: '差 {v} {unit}',
+    ptsEarned: '+{pts} 分',
+    totalPts: '總分 {pts}',
+    avgErr: '平均誤差 {v}%',
+    nextQBtn: '進入下一題',
+    finishBtn: '加冕生活神算王',
+    winnerEyebrow: '本局生活神算王',
+    winnerTitle: '{name}',
+    winnerTie: '並列冠軍：{names}',
+    winnerStats: '總分 {pts} · 平均誤差 {err}% · 拿下 {wins} 題最準',
+    standingsTitle: '完整戰績榜',
+    winsCount: '{n} 勝',
+    bestCall: '代表作：{q}（誤差 {err}%）',
+    shareResultBtn: '複製／分享戰績',
+    playAgainBtn: '再戰一局（換新題）',
+    backSetupBtn: '回開局設定',
+    restartBtn: '重開',
+    restartTitle: '結束目前這一局？',
+    restartSub: '目前的作答與分數將會清除，並返回開局設定畫面。',
+    restartConfirm: '返回設定',
+    renameTitle: '編輯玩家／隊伍名稱',
+    cancel: '取消',
+    save: '儲存',
+    soundOn: '音效開啟',
+    soundOff: '靜音',
+    copied: '已複製到剪貼簿',
+    copyFail: '無法自動複製，請手動選取',
+    shareMsg: '我剛玩了「生活神算 Life Dial」盲估轉盤！快來比比誰最懂生活真實規格：\n{url}',
+    resultHeader: '生活神算 Life Dial · 戰績榜',
+    resultRow: '{rank}. {name} — {pts} 分（平均誤差 {err}%，{wins} 勝）',
+    customSummary: '貼上自訂題目清單（尾牙／社團冷知識）',
+    customEmpty: '尚未設定',
+    customLoaded: '已載入 {n} 題',
+    customHint: '每行一題，格式：題目 | 答案 | 單位 | 最小值 | 最大值（第 6 欄可選填註解）。貼上後按「儲存自訂題庫」，即可在開局畫面選用。',
+    customPlaceholder: '公司成立幾年了 | 18 | 年 | 1 | 50 | 2008 年創立\n老闆第一台車的年份 | 2001 | 年 | 1990 | 2025',
+    customSample: '填入範例',
+    customApply: '儲存自訂題庫',
+    customClear: '清除',
+    customErrLine: '第 {line} 行格式錯誤：{reason}',
+    customErrCols: '至少需要 5 欄（以 | 分隔）',
+    customErrNum: '答案、最小值、最大值必須是有效數字',
+    customErrRange: '需滿足 最小值 < 最大值 且答案介於兩者之間',
+    customSaved: '已儲存 {n} 題自訂題目',
+    customCleared: '已清除自訂題庫',
+    customEmptyErr: '請先輸入至少一題',
+    errGeneric: '發生未預期錯誤，可重新載入或重設設定。',
+    errReload: '重新載入',
+    errReset: '重設設定',
+    guide: [
+      '怎麼玩：2～8 位玩家或隊伍輪流盲估日常實物規格、重量、距離與經典數據。撥動機械棘輪轉盤（或按 ± 鍵／粗調滑桿）對準自己的估計值並鎖定。',
+      '防抄答案：預設開啟「隱藏他人估計」，鎖定後自動遮蔽數值並交棒給下一位。也可關閉以供投影幕公開競猜。',
+      '計分方式：全部鎖定後一鍵掀牌，尺規上會降下正確答案紅線與全員落點旗標。每題誤差最小者拿 100 分（其餘依相對比例給分），誤差 ≤ 2% 另獲「精準命中 +30」。',
+      '恆定題庫：內建 88 題不易隨通膨過時的真實規格與常識，亦可展開下方「貼上自訂題目清單」匯入公司或家族冷知識。',
+      '快捷操作：左右方向鍵微調轉盤、Shift+方向鍵大步調整、Enter 鎖定或進入下一題、? 開啟說明、Esc 關閉視窗。',
+      '隱私與離線：本工具 100% 純靜態執行，玩家名稱與自訂題庫只存於本機瀏覽器，絕不上傳。支援下載單檔離線 HTML，斷網一樣暢玩。'
+    ]
+  },
+  en: {
+    appName: 'Life Dial',
+    badge: 'Blind Spec Estimate · Ratchet Dial',
+    subtitle: 'Dial in your instinct on real-world numbers, then reveal who nails it',
+    cfgPlayers: 'Players / Teams',
+    playerCountHint: '2–8 players · Tap name to edit',
+    defaultPlayer: 'Player {n}',
+    choosePack: 'Question Pack',
+    packCount: '{n} items',
+    packs: {
+      all: ['All Topics', '88 timeless real-world specs'],
+      taiwan: ['Taiwan Everyday', 'Taipei 101, freeways, coins'],
+      food: ['Food & Weight', 'Noodles, rice cup, volume'],
+      sports: ['Sports Specs', 'Balls, hoops, fields'],
+      science: ['Science & Daily', 'Sound, A4 paper, body facts'],
+      world: ['World Records', 'Peaks, canals, landmarks'],
+      custom: ['Custom Pack', 'Your pasted trivia list']
+    },
+    roundsLabel: 'Rounds',
+    roundAll: 'All',
+    roundN: '{n} Qs',
+    blindLabel: 'Hide others’ guesses',
+    blindSub: 'Pass-and-play privacy until the reveal',
+    startBtn: 'Start Dialing',
+    shareBtn: 'Share Game',
+    questionOf: 'Q {i} / {total}',
+    turnOf: '{name}’s turn',
+    lockedCount: 'Locked {done} / {total}',
+    rangeLabel: 'Range',
+    dialHint: 'Drag the dial to turn · Or tap ± controls below',
+    quickScrubLabel: 'Quick range scrubber',
+    lockBtn: 'Lock Estimate: {val} {unit}',
+    lockNextBtn: 'Lock & Pass to Next',
+    revealBtn: 'All Locked · Reveal Answer!',
+    passTitle: 'Locked! Pass to the next player',
+    passSub: '{prev}’s guess is hidden',
+    passNext: 'Ready: {name}',
+    alreadyLocked: 'Locked (tap to edit)',
+    reopenEdit: 'Edit',
+    lockedBadge: 'Locked',
+    othersLockedNote: '{n} marker(s) shown on outer ring',
+    answerLabel: 'Correct Answer',
+    closestBadge: 'Closest Call',
+    exactBonus: 'Bullseye +30',
+    errPct: '{v}% off',
+    errAbs: 'Off by {v} {unit}',
+    ptsEarned: '+{pts} pts',
+    totalPts: '{pts} pts',
+    avgErr: 'Avg err {v}%',
+    nextQBtn: 'Next Question',
+    finishBtn: 'Crown the Champion',
+    winnerEyebrow: 'Life Dial Champion',
+    winnerTitle: '{name}',
+    winnerTie: 'Tie: {names}',
+    winnerStats: '{pts} pts · Avg err {err}% · {wins} closest',
+    standingsTitle: 'Final Standings',
+    winsCount: '{n} wins',
+    bestCall: 'Best call: {q} ({err}% off)',
+    shareResultBtn: 'Copy / Share Standings',
+    playAgainBtn: 'Play Again (New Questions)',
+    backSetupBtn: 'Back to Setup',
+    restartBtn: 'Reset',
+    restartTitle: 'End current game?',
+    restartSub: 'Current guesses and scores will be cleared and you’ll return to setup.',
+    restartConfirm: 'Back to Setup',
+    renameTitle: 'Edit Player / Team Name',
+    cancel: 'Cancel',
+    save: 'Save',
+    soundOn: 'Sound on',
+    soundOff: 'Muted',
+    copied: 'Copied to clipboard',
+    copyFail: 'Copy failed — please select manually',
+    shareMsg: 'Try Life Dial — the offline ratchet-dial trivia game for real-world specs:\n{url}',
+    resultHeader: 'Life Dial · Final Standings',
+    resultRow: '{rank}. {name} — {pts} pts (avg {err}% off, {wins} wins)',
+    customSummary: 'Paste Custom Question List',
+    customEmpty: 'Not set',
+    customLoaded: '{n} loaded',
+    customHint: 'One question per line: Question | Answer | Unit | Min | Max (optional 6th column: note). Save to unlock the Custom Pack in setup.',
+    customPlaceholder: 'Years since founding | 18 | years | 1 | 50 | Founded in 2008\nHeight of office lobby | 6.5 | m | 2 | 15',
+    customSample: 'Insert Sample',
+    customApply: 'Save Custom Pack',
+    customClear: 'Clear',
+    customErrLine: 'Line {line}: {reason}',
+    customErrCols: 'Need at least 5 fields separated by |',
+    customErrNum: 'Answer, min, and max must be valid numbers',
+    customErrRange: 'Require min < max and answer between min and max',
+    customSaved: 'Saved {n} custom questions',
+    customCleared: 'Custom pack cleared',
+    customEmptyErr: 'Enter at least one question first',
+    errGeneric: 'Something unexpected happened. You can reload or reset saved settings.',
+    errReload: 'Reload',
+    errReset: 'Reset Settings',
+    guide: [
+      'How to play: 2–8 players or teams take turns estimating real-world dimensions, weights, distances, and classic specs by turning the mechanical ratchet dial.',
+      'Pass-and-play privacy: Keep “Hide others’ guesses” on so players can’t copy answers when sharing one phone, or turn it off for stage projection.',
+      'Scoring: After everyone locks in, reveal the red answer line and player flags. Closest guess earns 100 pts (others score proportionally). Within 2% error earns a +30 Bullseye bonus.',
+      'Timeless trivia: Built-in 88 inflation-proof facts and specs, plus a custom list importer below for company or family trivia.',
+      'Shortcuts: Left/Right arrows nudge the dial, Shift+Arrow jumps 10×, Enter locks or advances, ? opens Help, Esc closes dialogs.',
+      'Privacy & offline: 100% client-side static app. Player names and custom lists stay on your device only. Download the standalone offline HTML for zero-network play.'
+    ]
+  }
+};
+
+function getPackQuestions(packKey, customQuestions) {
+  if (packKey === 'custom') return Array.isArray(customQuestions) ? customQuestions.slice() : [];
+  if (packKey === 'all') return QUESTIONS.slice();
+  return QUESTIONS.filter(q => q.pack === packKey);
+}
+
+function getGameUi(lang) {
+  return GAME_UI[lang] || GAME_UI.en;
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { PLAYER_COLORS, PACK_ORDER, QUESTIONS, GAME_UI, getPackQuestions, getGameUi };
+}
+</script>
+<script>
+'use strict';
+
+const SETUP_SCHEMA_VERSION = 1;
+const TOAST_MS = 1800;
+const STORE_KEY = 'life-dial:setup:v1';
+const CUSTOM_KEY = 'life-dial:custom:v1';
+const LANG_KEY = 'language';
+const MIN_PLAYERS = 2;
+const MAX_PLAYERS = 8;
+
+let currentScreen = 'setup';
+let manualLang = '';
+let activeLang = 'en';
+let toastTimer = null;
+let renameIndex = -1;
+let audioCtx = null;
+let lastTickMs = 0;
+
+// Persistent user setup
+let setup = {
+  schemaVersion: SETUP_SCHEMA_VERSION,
+  playerCount: 4,
+  playerNames: Array.from({ length: MAX_PLAYERS }, (_, i) => ''),
+  pack: 'all',
+  roundChoice: '5',
+  blindMode: true,
+  sound: true
+};
+let customQuestions = [];
+
+// Live game state
+let game = {
+  deck: [],
+  qIndex: 0,
+  turnOrder: [],
+  turnPos: 0,
+  activePlayer: 0,
+  currentVal: 0,
+  dialAngle: 0,
+  guesses: {},     // playerIndex -> number
+  scores: [],      // playerIndex -> total points
+  wins: [],        // playerIndex -> closest-call count
+  errSum: [],      // playerIndex -> sum of pct errors
+  errCount: [],    // playerIndex -> answered count
+  bestCall: [],    // playerIndex -> { qText, errPct } | null
+  lastRoundResults: []
+};
+
+// Dial drag state
+let dialDragging = false;
+let dialLastAngle = 0;
+let dialAccumRad = 0;
+let dialRafId = 0;
+let holdRepeatTimer = null;
+let holdRepeatDelay = null;
+
+function el(id) {
+  return document.getElementById(id);
+}
+
+function safeGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function safeSet(key, val) {
+  try { localStorage.setItem(key, val); } catch { /* private mode or quota */ }
+}
+
+function safeRemove(key) {
+  try { localStorage.removeItem(key); } catch { /* ignore */ }
+}
+
+function showToast(msg) {
+  const node = el('toast');
+  if (!node) return;
+  node.textContent = msg;
+  node.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    node.classList.remove('show');
+    toastTimer = null;
+  }, TOAST_MS);
+}
+
+function showErrorBoundary(msg) {
+  const box = el('errorBoundary');
+  const txt = el('errorBoundaryMsg');
+  if (!box || !txt) return;
+  txt.textContent = msg || ui().errGeneric;
+  box.hidden = false;
+}
+
+window.addEventListener('error', () => {
+  showErrorBoundary(ui().errGeneric);
+});
+
+window.addEventListener('unhandledrejection', () => {
+  showErrorBoundary(ui().errGeneric);
+});
+
+function ui() {
+  return getGameUi(activeLang);
+}
+
+function shellText(key) {
+  return (messages[activeLang] && messages[activeLang][key]) || messages.en[key] || '';
+}
+
+function formatStr(tpl, vars) {
+  return String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ''));
+}
+
+function pickLocalized(obj) {
+  if (typeof obj === 'string') return obj;
+  if (!obj || typeof obj !== 'object') return '';
+  return obj[activeLang] || obj['en'] || obj['zh-TW'] || Object.values(obj)[0] || '';
+}
+
+function playerDisplayName(idx) {
+  const custom = (setup.playerNames[idx] || '').trim();
+  return custom || formatStr(ui().defaultPlayer, { n: idx + 1 });
+}
+
+// ==================== STORAGE ====================
+function loadState() {
+  const rawLang = safeGet(LANG_KEY);
+  if (rawLang && Object.hasOwn(messages, rawLang)) manualLang = rawLang;
+
+  const rawSetup = safeGet(STORE_KEY);
+  if (rawSetup) {
+    try {
+      const parsed = JSON.parse(rawSetup);
+      if (parsed && typeof parsed === 'object') {
+        const count = Number(parsed.playerCount);
+        if (Number.isInteger(count) && count >= MIN_PLAYERS && count <= MAX_PLAYERS) {
+          setup.playerCount = count;
+        }
+        if (Array.isArray(parsed.playerNames)) {
+          setup.playerNames = Array.from({ length: MAX_PLAYERS }, (_, i) =>
+            typeof parsed.playerNames[i] === 'string' ? parsed.playerNames[i].slice(0, 16) : ''
+          );
+        }
+        if (typeof parsed.pack === 'string' && (PACK_ORDER.includes(parsed.pack) || parsed.pack === 'custom')) {
+          setup.pack = parsed.pack;
+        }
+        if (['3', '5', '7', '10', 'all'].includes(String(parsed.roundChoice))) {
+          setup.roundChoice = String(parsed.roundChoice);
+        }
+        if (typeof parsed.blindMode === 'boolean') setup.blindMode = parsed.blindMode;
+        if (typeof parsed.sound === 'boolean') setup.sound = parsed.sound;
+      }
+    } catch {
+      safeRemove(STORE_KEY);
+    }
+  }
+
+  const rawCustom = safeGet(CUSTOM_KEY);
+  if (rawCustom) {
+    try {
+      const list = JSON.parse(rawCustom);
+      if (Array.isArray(list)) {
+        customQuestions = list.filter(isValidQuestionObj);
+      }
+    } catch {
+      safeRemove(CUSTOM_KEY);
+      customQuestions = [];
+    }
+  }
+  if (setup.pack === 'custom' && customQuestions.length === 0) {
+    setup.pack = 'all';
+  }
+}
+
+function saveSetup() {
+  setup.schemaVersion = SETUP_SCHEMA_VERSION;
+  try {
+    safeSet(STORE_KEY, JSON.stringify(setup));
+  } catch { /* ignore */ }
+}
+
+function isValidQuestionObj(q) {
+  return q && typeof q === 'object' &&
+    typeof q.min === 'number' && Number.isFinite(q.min) &&
+    typeof q.max === 'number' && Number.isFinite(q.max) &&
+    q.max > q.min &&
+    typeof q.answer === 'number' && Number.isFinite(q.answer) &&
+    q.answer >= q.min && q.answer <= q.max &&
+    typeof q.step === 'number' && q.step > 0 && Number.isFinite(q.step);
+}
+
+// ==================== AUDIO (MECHANICAL RATCHET SYNTH) ====================
+function ensureAudio() {
+  if (!setup.sound) return null;
+  if (!audioCtx) {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    try {
+      audioCtx = new Ctor();
+    } catch {
+      return null;
+    }
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playRatchetTick(direction = 1) {
+  if (!setup.sound) return;
+  const nowMs = performance.now();
+  if (nowMs - lastTickMs < 24) return;
+  lastTickMs = nowMs;
+
+  const ctx = ensureAudio();
+  if (!ctx || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+
+  // Crisp brass/wood escapement click: short filtered impulse + body click
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  const baseFreq = direction >= 0 ? 1180 : 980;
+  osc.frequency.setValueAtTime(baseFreq, t);
+  osc.frequency.exponentialRampToValueAtTime(220, t + 0.018);
+
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.linearRampToValueAtTime(0.11, t + 0.002);
+  gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.022);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.026);
+}
+
+function playLockSound() {
+  if (!setup.sound) return;
+  const ctx = ensureAudio();
+  if (!ctx || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  [440, 660].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    const start = t + i * 0.045;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(0.12, start + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.16);
+  });
+}
+
+function playRevealChord() {
+  if (!setup.sound) return;
+  const ctx = ensureAudio();
+  if (!ctx || ctx.state !== 'running') return;
+  const t = ctx.currentTime;
+  [392, 493.88, 587.33, 783.99].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const start = t + i * 0.055;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(0.09, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.48);
+  });
+}
+
+function suspendAudio() {
+  if (audioCtx && audioCtx.state === 'running') {
+    audioCtx.suspend().catch(() => {});
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) suspendAudio();
+});
+
+window.addEventListener('pagehide', () => {
+  if (audioCtx) {
+    try { audioCtx.close().catch(() => {}); } catch { /* ignore */ }
+    audioCtx = null;
+  }
+});
+
+// ==================== NUMERIC HELPERS ====================
+function decimalsOf(step) {
+  const s = String(step);
+  if (s.includes('e-')) {
+    const parts = s.split('e-');
+    return Number(parts[1]) + (parts[0].split('.')[1] || '').length;
+  }
+  const idx = s.indexOf('.');
+  return idx === -1 ? 0 : s.length - idx - 1;
+}
+
+function clampAndSnap(val, q) {
+  const clamped = Math.max(q.min, Math.min(q.max, val));
+  const steps = Math.round((clamped - q.min) / q.step);
+  const snapped = q.min + steps * q.step;
+  const dec = decimalsOf(q.step);
+  const rounded = Number(snapped.toFixed(dec));
+  return Math.max(q.min, Math.min(q.max, rounded));
+}
+
+function formatNum(val, step) {
+  const dec = decimalsOf(step);
+  const fixed = Number(val).toFixed(dec);
+  const [intPart, fracPart] = fixed.split('.');
+  const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return fracPart !== undefined ? `${withCommas}.${fracPart}` : withCommas;
+}
+
+function formatPct(pct) {
+  if (pct === 0) return '0';
+  if (pct < 1) return pct.toFixed(2);
+  if (pct < 10) return pct.toFixed(1);
+  return String(Math.round(pct));
+}
+
+function computeAutoStep(min, max) {
+  const span = Math.abs(max - min);
+  if (span <= 2) return 0.05;
+  if (span <= 10) return 0.1;
+  if (span <= 50) return 0.5;
+  if (span <= 500) return 1;
+  if (span <= 2500) return 5;
+  if (span <= 10000) return 10;
+  if (span <= 50000) return 100;
+  return 500;
+}
+
+function shuffle(arr) {
+  const out = arr.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+// ==================== LANGUAGE ====================
+function resolveLanguage() {
+  const param = new URLSearchParams(location.search).get('lang');
+  if (param && Object.hasOwn(messages, param)) return param;
+  if (manualLang && Object.hasOwn(messages, manualLang)) return manualLang;
+  return detectLanguage(navigator.languages, navigator.language);
+}
+
+function populateLanguageSelect() {
+  const sel = el('language');
+  if (!sel) return;
+  sel.replaceChildren();
+  const autoOpt = document.createElement('option');
+  autoOpt.value = '';
+  autoOpt.textContent = shellText('auto');
+  sel.appendChild(autoOpt);
+  for (const [code, dict] of Object.entries(messages)) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = dict.name;
+    sel.appendChild(opt);
+  }
+  sel.value = manualLang;
+}
+
+function applyLanguage() {
+  activeLang = resolveLanguage();
+  document.documentElement.lang = activeLang;
+  document.documentElement.dir = activeLang === 'ar' ? 'rtl' : 'ltr';
+  const t = ui();
+  const appName = t.appName;
+  document.title = appName;
+  el('brandName').textContent = appName;
+  const verEl = el('version');
+  if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE;
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleTitle) appleTitle.setAttribute('content', appName);
+  const appNameMeta = document.querySelector('meta[name="application-name"]');
+  if (appNameMeta) appNameMeta.setAttribute('content', appName);
+
+  // Shell data-text bindings
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    const text = shellText(key);
+    if (text) node.textContent = text;
+  }
+  // Game UI data-ui bindings
+  for (const node of document.querySelectorAll('[data-ui]')) {
+    const key = node.dataset.ui;
+    if (typeof t[key] === 'string') node.textContent = t[key];
+  }
+
+  // Update feedback link with current version and language
+  const fb = el('feedbackLink');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    fb.href = `https://peterkuo.github.io/webApps/feedback/?app=life-dial&v=${encodeURIComponent(ver)}&lang=${encodeURIComponent(activeLang)}`;
+  }
+
+  // Update help dialog guide paragraphs
+  const gc = el('guideContent');
+  if (gc) {
+    gc.replaceChildren();
+    for (const para of t.guide) {
+      const p = document.createElement('p');
+      p.textContent = para;
+      gc.appendChild(p);
+    }
+  }
+  el('customInput').placeholder = t.customPlaceholder;
+  el('customStatus').textContent = customQuestions.length
+    ? formatStr(t.customLoaded, { n: customQuestions.length })
+    : t.customEmpty;
+
+  // Buttons labels & aria
+  el('help').setAttribute('aria-label', shellText('help'));
+  el('close').setAttribute('aria-label', shellText('close'));
+  el('language').setAttribute('aria-label', shellText('language'));
+  el('btnRestartTop').setAttribute('aria-label', t.restartBtn);
+  el('btnRestartTop').setAttribute('title', t.restartBtn);
+  updateSoundButton();
+  el('btnRoundAll').textContent = t.roundAll;
+  el('btnErrorReload').textContent = t.errReload;
+  el('btnErrorReset').textContent = t.errReset;
+
+  populateLanguageSelect();
+  renderCurrentScreen();
+}
+
+function updateSoundButton() {
+  const btn = el('btnSound');
+  const label = setup.sound ? ui().soundOn : ui().soundOff;
+  btn.setAttribute('aria-pressed', String(setup.sound));
+  btn.setAttribute('aria-label', label);
+  btn.setAttribute('title', label);
+  el('iconSoundOn').hidden = !setup.sound;
+  el('iconSoundOff').hidden = setup.sound;
+}
+
+// ==================== NAVIGATION ====================
+function setScreen(name) {
+  currentScreen = name;
+  for (const s of ['setup', 'play', 'reveal', 'summary']) {
+    const node = el('screen-' + s);
+    if (!node) continue;
+    const active = s === name;
+    node.hidden = !active;
+    node.classList.toggle('active', active);
+  }
+  el('btnRestartTop').hidden = name === 'setup';
+  renderCurrentScreen();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function renderCurrentScreen() {
+  if (currentScreen === 'setup') renderSetup();
+  else if (currentScreen === 'play') renderPlay();
+  else if (currentScreen === 'reveal') renderReveal();
+  else if (currentScreen === 'summary') renderSummary();
+}
+
+// ==================== SCREEN 1: SETUP ====================
+function renderSetup() {
+  const t = ui();
+  el('valPlayers').textContent = String(setup.playerCount);
+  el('btnPMinus').disabled = setup.playerCount <= MIN_PLAYERS;
+  el('btnPPlus').disabled = setup.playerCount >= MAX_PLAYERS;
+  el('chkBlindMode').checked = setup.blindMode;
+
+  // Rounds segmented buttons
+  for (const btn of el('roundsGroup').querySelectorAll('.seg-btn')) {
+    btn.classList.toggle('active', btn.dataset.rounds === setup.roundChoice);
+  }
+
+  // Player chips
+  const chips = el('playerChips');
+  chips.replaceChildren();
+  for (let i = 0; i < setup.playerCount; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'player-chip';
+    const badge = document.createElement('span');
+    badge.className = 'chip-num';
+    badge.style.background = PLAYER_COLORS[i % PLAYER_COLORS.length];
+    badge.textContent = String(i + 1).padStart(2, '0');
+    const name = document.createElement('span');
+    name.className = 'chip-name';
+    name.textContent = playerDisplayName(i);
+    btn.append(badge, name);
+    btn.addEventListener('click', () => openRenameModal(i));
+    chips.appendChild(btn);
+  }
+
+  // Pack grid
+  const packList = customQuestions.length > 0 ? [...PACK_ORDER, 'custom'] : PACK_ORDER;
+  if (!packList.includes(setup.pack)) setup.pack = 'all';
+  const grid = el('packGrid');
+  grid.replaceChildren();
+  for (const key of packList) {
+    const count = getPackQuestions(key, customQuestions).length;
+    const [title, desc] = t.packs[key] || [key, ''];
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'pack-card' + (setup.pack === key ? ' active' : '');
+    const top = document.createElement('div');
+    top.className = 'pack-card-top';
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+    const cnt = document.createElement('span');
+    cnt.className = 'pack-card-cnt';
+    cnt.textContent = formatStr(t.packCount, { n: count });
+    top.append(strong, cnt);
+    const small = document.createElement('small');
+    small.textContent = desc;
+    card.append(top, small);
+    card.addEventListener('click', () => {
+      setup.pack = key;
+      saveSetup();
+      renderSetup();
+    });
+    grid.appendChild(card);
+  }
+
+  const activeCount = getPackQuestions(setup.pack, customQuestions).length;
+  el('packCountHint').textContent = formatStr(t.packCount, { n: activeCount });
+}
+
+function openRenameModal(idx) {
+  renameIndex = idx;
+  el('renameBadge').textContent = String(idx + 1).padStart(2, '0');
+  el('renameBadge').style.background = PLAYER_COLORS[idx % PLAYER_COLORS.length];
+  el('renameInput').value = setup.playerNames[idx] || '';
+  el('renameInput').placeholder = formatStr(ui().defaultPlayer, { n: idx + 1 });
+  el('renameModal').hidden = false;
+  setTimeout(() => el('renameInput').focus(), 20);
+}
+
+function saveRename() {
+  if (renameIndex >= 0 && renameIndex < MAX_PLAYERS) {
+    setup.playerNames[renameIndex] = el('renameInput').value.trim().slice(0, 16);
+    saveSetup();
+    renderSetup();
+  }
+  el('renameModal').hidden = true;
+  renameIndex = -1;
+}
+
+// ==================== GAME FLOW ====================
+function startGame() {
+  ensureAudio();
+  const pool = getPackQuestions(setup.pack, customQuestions);
+  if (!pool.length) {
+    showToast(ui().customEmptyErr);
+    return;
+  }
+  const shuffled = shuffle(pool);
+  const limit = setup.roundChoice === 'all' ? shuffled.length : Math.min(shuffled.length, Number(setup.roundChoice) || 5);
+  game.deck = shuffled.slice(0, limit);
+  game.qIndex = 0;
+  game.scores = Array(setup.playerCount).fill(0);
+  game.wins = Array(setup.playerCount).fill(0);
+  game.errSum = Array(setup.playerCount).fill(0);
+  game.errCount = Array(setup.playerCount).fill(0);
+  game.bestCall = Array(setup.playerCount).fill(null);
+  startRound(0);
+  setScreen('play');
+}
+
+function startRound(idx) {
+  game.qIndex = idx;
+  game.guesses = {};
+  const shift = idx % setup.playerCount;
+  game.turnOrder = Array.from({ length: setup.playerCount }, (_, k) => (k + shift) % setup.playerCount);
+  game.turnPos = 0;
+  game.activePlayer = game.turnOrder[0];
+  initDialValueForCurrentPlayer();
+}
+
+function currentQuestion() {
+  return game.deck[game.qIndex] || QUESTIONS[0];
+}
+
+function initDialValueForCurrentPlayer() {
+  const q = currentQuestion();
+  if (Object.hasOwn(game.guesses, game.activePlayer)) {
+    game.currentVal = clampAndSnap(game.guesses[game.activePlayer], q);
+  } else {
+    // Neutral midpoint so we never spoil the answer
+    game.currentVal = clampAndSnap((q.min + q.max) / 2, q);
+  }
+  const ratio = (game.currentVal - q.min) / (q.max - q.min || 1);
+  game.dialAngle = ratio * Math.PI * 2;
+}
+
+function renderPlay() {
+  const t = ui();
+  const q = currentQuestion();
+  const unitText = pickLocalized(q.unit);
+  const packTitle = (t.packs[q.pack] || t.packs[setup.pack] || [q.pack])[0];
+  const doneCount = Object.keys(game.guesses).length;
+
+  el('qProgress').textContent = formatStr(t.questionOf, { i: game.qIndex + 1, total: game.deck.length });
+  el('qPackTag').textContent = packTitle;
+  el('lockedSummary').textContent = formatStr(t.lockedCount, { done: doneCount, total: setup.playerCount });
+
+  // Turn strip
+  const strip = el('turnStrip');
+  strip.replaceChildren();
+  for (const pIdx of game.turnOrder) {
+    const locked = Object.hasOwn(game.guesses, pIdx);
+    const active = pIdx === game.activePlayer;
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'turn-pill' + (active ? ' active' : locked ? ' done' : '');
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = PLAYER_COLORS[pIdx % PLAYER_COLORS.length];
+    const lbl = document.createElement('span');
+    lbl.textContent = playerDisplayName(pIdx) + (locked ? ' ✓' : '');
+    pill.append(dot, lbl);
+    pill.addEventListener('click', () => {
+      if (active) return;
+      game.activePlayer = pIdx;
+      initDialValueForCurrentPlayer();
+      renderPlay();
+    });
+    strip.appendChild(pill);
+  }
+
+  el('activePlayerDot').style.background = PLAYER_COLORS[game.activePlayer % PLAYER_COLORS.length];
+  el('turnLabel').textContent = formatStr(t.turnOf, { name: playerDisplayName(game.activePlayer) });
+  el('questionText').textContent = pickLocalized(q.q);
+  el('readoutUnit').textContent = unitText;
+  el('rangeCaption').textContent = `${t.rangeLabel} ${formatNum(q.min, q.step)} – ${formatNum(q.max, q.step)} ${unitText}`;
+
+  const slider = el('quickScrubber');
+  slider.min = String(q.min);
+  slider.max = String(q.max);
+  slider.step = String(q.step);
+  el('scrubStepHint').textContent = `±${q.step}`;
+
+  const canvas = el('dialCanvas');
+  canvas.setAttribute('aria-valuemin', String(q.min));
+  canvas.setAttribute('aria-valuemax', String(q.max));
+
+  const big = q.step * 10;
+  el('btnStepDownBig').textContent = `−${formatNum(big, q.step)}`;
+  el('btnStepUpBig').textContent = `+${formatNum(big, q.step)}`;
+
+  const noteEl = el('othersLockedNote');
+  if (!setup.blindMode && doneCount > 0) {
+    noteEl.textContent = formatStr(t.othersLockedNote, { n: doneCount });
+    noteEl.hidden = false;
+  } else {
+    noteEl.hidden = true;
+  }
+
+  syncDialReadout();
+  scheduleDialDraw();
+}
+
+function syncDialReadout() {
+  const t = ui();
+  const q = currentQuestion();
+  const valStr = formatNum(game.currentVal, q.step);
+  const unitText = pickLocalized(q.unit);
+  el('dialReadout').textContent = valStr;
+  el('dialCenterVal').textContent = valStr;
+  el('quickScrubber').value = String(game.currentVal);
+  const canvas = el('dialCanvas');
+  canvas.setAttribute('aria-valuenow', String(game.currentVal));
+  canvas.setAttribute('aria-valuetext', `${valStr} ${unitText}`);
+
+  const allOthersLocked = Object.keys(game.guesses).filter(k => Number(k) !== game.activePlayer).length >= setup.playerCount - 1;
+  el('btnLockText').textContent = allOthersLocked
+    ? t.revealBtn
+    : formatStr(t.lockBtn, { val: valStr, unit: unitText });
+}
+
+function setDialValue(newVal, playTick = false, direction = 1) {
+  const q = currentQuestion();
+  const snapped = clampAndSnap(newVal, q);
+  if (snapped === game.currentVal) return false;
+  game.currentVal = snapped;
+  syncDialReadout();
+  scheduleDialDraw();
+  if (playTick) {
+    playRatchetTick(direction);
+    try { navigator.vibrate?.(5); } catch { /* ignore */ }
+  }
+  return true;
+}
+
+function nudgeDial(stepsDelta) {
+  const q = currentQuestion();
+  const target = game.currentVal + stepsDelta * q.step;
+  const changed = setDialValue(target, true, stepsDelta >= 0 ? 1 : -1);
+  if (changed) {
+    game.dialAngle += stepsDelta * ((Math.PI * 2) / 60);
+    scheduleDialDraw();
+  }
+}
+
+// ==================== CANVAS PRECISION RATCHET DIAL ====================
+function scheduleDialDraw() {
+  if (dialRafId) return;
+  dialRafId = requestAnimationFrame(() => {
+    dialRafId = 0;
+    drawDialCanvas();
+  });
+}
+
+function drawDialCanvas() {
+  const canvas = el('dialCanvas');
+  if (!canvas || currentScreen !== 'play') return;
+  const rect = canvas.getBoundingClientRect();
+  const size = Math.max(180, Math.round(rect.width || 300));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(size * dpr) || canvas.height !== Math.round(size * dpr)) {
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const R = size * 0.48;
+  const q = currentQuestion();
+  const ratio = (game.currentVal - q.min) / (q.max - q.min || 1);
+
+  // Outer machined shadow disc
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = '#EAE5D9';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#9B9382';
+  ctx.stroke();
+
+  // Rotating knurled ring notches (96 teeth)
+  const teeth = 96;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(game.dialAngle);
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    const isMajor = i % 8 === 0;
+    const rOut = R - 3;
+    const rIn = isMajor ? R - 13 : R - 8;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn);
+    ctx.lineTo(Math.cos(a) * rOut, Math.sin(a) * rOut);
+    ctx.lineWidth = isMajor ? 2 : 1;
+    ctx.strokeStyle = isMajor ? '#171614' : '#9B9382';
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Recessed dark track ring showing normalized progress (0% -> 100%)
+  const trackR = R - 23;
+  ctx.beginPath();
+  ctx.arc(cx, cy, trackR, 0, Math.PI * 2);
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = '#D4CEC0';
+  ctx.stroke();
+
+  const startArc = -Math.PI * 0.5;
+  const endArc = startArc + Math.max(0.015, ratio) * Math.PI * 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, trackR, startArc, endArc);
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#B9381E';
+  ctx.stroke();
+  ctx.lineCap = 'butt';
+
+  // Inner paper-white dial face
+  const faceR = R - 32;
+  ctx.beginPath();
+  ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#D4CEC0';
+  ctx.stroke();
+
+  // Scale ticks inside face (rotating subtly with value angle for tactile feel)
+  const ticks = 60;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(game.dialAngle);
+  for (let i = 0; i < ticks; i++) {
+    const a = (i / ticks) * Math.PI * 2;
+    const major = i % 5 === 0;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * (faceR - (major ? 14 : 8)), Math.sin(a) * (faceR - (major ? 14 : 8)));
+    ctx.lineTo(Math.cos(a) * (faceR - 3), Math.sin(a) * (faceR - 3));
+    ctx.lineWidth = major ? 1.8 : 1;
+    ctx.strokeStyle = major ? '#171614' : '#B6AE9E';
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Show locked markers from other players if blind mode is OFF
+  if (!setup.blindMode) {
+    for (const [k, val] of Object.entries(game.guesses)) {
+      const pIdx = Number(k);
+      if (pIdx === game.activePlayer) continue;
+      const pr = (val - q.min) / (q.max - q.min || 1);
+      const pa = startArc + pr * Math.PI * 2;
+      const px = cx + Math.cos(pa) * trackR;
+      const py = cy + Math.sin(pa) * trackR;
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fillStyle = PLAYER_COLORS[pIdx % PLAYER_COLORS.length];
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.stroke();
+    }
+  }
+
+  // Active knob pip on track ring
+  const kx = cx + Math.cos(endArc) * trackR;
+  const ky = cy + Math.sin(endArc) * trackR;
+  ctx.beginPath();
+  ctx.arc(kx, ky, 7.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#171614';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.stroke();
+
+  // Fixed 12 o'clock vernier red triangle index
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - R + 18);
+  ctx.lineTo(cx - 7, cy - R + 3);
+  ctx.lineTo(cx + 7, cy - R + 3);
+  ctx.closePath();
+  ctx.fillStyle = '#B9381E';
+  ctx.fill();
+}
+
+function pointerAngleOnCanvas(e) {
+  const rect = el('dialCanvas').getBoundingClientRect();
+  return Math.atan2(e.clientY - (rect.top + rect.height / 2), e.clientX - (rect.left + rect.width / 2));
+}
+
+function initDialPointerEvents() {
+  const canvas = el('dialCanvas');
+  canvas.addEventListener('pointerdown', e => {
+    if (currentScreen !== 'play') return;
+    ensureAudio();
+    dialDragging = true;
+    dialLastAngle = pointerAngleOnCanvas(e);
+    dialAccumRad = 0;
+    canvas.classList.add('dragging');
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!dialDragging || currentScreen !== 'play') return;
+    const ang = pointerAngleOnCanvas(e);
+    let delta = ang - dialLastAngle;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    dialLastAngle = ang;
+    game.dialAngle += delta;
+    dialAccumRad += delta;
+
+    // Every ~5.5 degrees triggers one discrete ratchet step
+    const radPerStep = (Math.PI * 2) / 64;
+    const steps = Math.trunc(dialAccumRad / radPerStep);
+    if (steps !== 0) {
+      dialAccumRad -= steps * radPerStep;
+      const q = currentQuestion();
+      setDialValue(game.currentVal + steps * q.step, true, steps > 0 ? 1 : -1);
+    } else {
+      scheduleDialDraw();
+    }
+  });
+
+  const endDrag = e => {
+    if (!dialDragging) return;
+    dialDragging = false;
+    canvas.classList.remove('dragging');
+    try { canvas.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // Keyboard support directly on dial canvas
+  canvas.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      nudgeDial(e.shiftKey ? 10 : 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      nudgeDial(e.shiftKey ? -10 : -1);
+    }
+  });
+}
+
+function bindHoldButton(btnId, steps) {
+  const btn = el(btnId);
+  const stop = () => {
+    if (holdRepeatDelay) { clearTimeout(holdRepeatDelay); holdRepeatDelay = null; }
+    if (holdRepeatTimer) { clearInterval(holdRepeatTimer); holdRepeatTimer = null; }
+  };
+  btn.addEventListener('pointerdown', e => {
+    if (e.button && e.button !== 0) return;
+    stop();
+    ensureAudio();
+    nudgeDial(steps);
+    holdRepeatDelay = setTimeout(() => {
+      holdRepeatTimer = setInterval(() => nudgeDial(steps), 75);
+    }, 320);
+  });
+  btn.addEventListener('pointerup', stop);
+  btn.addEventListener('pointercancel', stop);
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      nudgeDial(steps);
+    }
+  });
+}
+
+// ==================== LOCKING & SCORING ====================
+function lockCurrentGuess() {
+  ensureAudio();
+  const prevIdx = game.activePlayer;
+  game.guesses[prevIdx] = game.currentVal;
+  playLockSound();
+
+  // Find next unlocked player following turnOrder
+  const nextIdx = game.turnOrder.find(p => !Object.hasOwn(game.guesses, p));
+  if (nextIdx === undefined) {
+    computeRoundScores();
+    playRevealChord();
+    setScreen('reveal');
+    return;
+  }
+
+  game.activePlayer = nextIdx;
+  initDialValueForCurrentPlayer();
+
+  if (setup.blindMode) {
+    const t = ui();
+    el('passSub').textContent = formatStr(t.passSub, { prev: playerDisplayName(prevIdx) });
+    el('btnPassConfirmText').textContent = formatStr(t.passNext, { name: playerDisplayName(nextIdx) });
+    el('passModal').hidden = false;
+  } else {
+    renderPlay();
+  }
+}
+
+function computeRoundScores() {
+  const q = currentQuestion();
+  const span = Math.max(q.max - q.min, 1e-6);
+  const useSpanPct = Boolean(q.isYear) || q.answer === 0;
+  const rows = [];
+
+  for (let i = 0; i < setup.playerCount; i++) {
+    const guess = Object.hasOwn(game.guesses, i) ? game.guesses[i] : clampAndSnap((q.min + q.max) / 2, q);
+    const absErr = Math.abs(guess - q.answer);
+    const pctErr = useSpanPct
+      ? (absErr / span) * 100
+      : (absErr / Math.abs(q.answer)) * 100;
+    rows.push({ idx: i, guess, absErr, pctErr, pts: 0, isClosest: false, isExact: false });
+  }
+
+  const minErr = Math.min(...rows.map(r => r.absErr));
+  const maxErr = Math.max(...rows.map(r => r.absErr));
+  for (const r of rows) {
+    if (Math.abs(r.absErr - minErr) < 1e-9) {
+      r.isClosest = true;
+      r.pts = 100;
+      game.wins[r.idx] += 1;
+    } else if (maxErr > minErr) {
+      const ratio = 1 - (r.absErr - minErr) / (maxErr - minErr);
+      r.pts = Math.max(10, Math.round(10 + ratio * 75));
+    } else {
+      r.pts = 100;
+    }
+    if (r.pctErr <= 2) {
+      r.isExact = true;
+      r.pts += 30;
+    }
+    game.scores[r.idx] += r.pts;
+    game.errSum[r.idx] += r.pctErr;
+    game.errCount[r.idx] += 1;
+    const prevBest = game.bestCall[r.idx];
+    if (!prevBest || r.pctErr < prevBest.errPct) {
+      game.bestCall[r.idx] = { qText: pickLocalized(q.q), errPct: r.pctErr };
+    }
+  }
+
+  rows.sort((a, b) => a.absErr - b.absErr || b.pts - a.pts);
+  game.lastRoundResults = rows;
+}
+
+// ==================== SCREEN 3: REVEAL ====================
+function renderReveal() {
+  const t = ui();
+  const q = currentQuestion();
+  const unitText = pickLocalized(q.unit);
+  const packTitle = (t.packs[q.pack] || t.packs[setup.pack] || [q.pack])[0];
+
+  el('revProgress').textContent = formatStr(t.questionOf, { i: game.qIndex + 1, total: game.deck.length });
+  el('revPackTag').textContent = packTitle;
+  el('revQuestionText').textContent = pickLocalized(q.q);
+  el('revealAnswerVal').textContent = formatNum(q.answer, q.step);
+  el('revealAnswerUnit').textContent = unitText;
+  el('revealNote').textContent = pickLocalized(q.note) || '';
+
+  const isLast = game.qIndex >= game.deck.length - 1;
+  el('btnNextQText').textContent = isLast ? t.finishBtn : t.nextQBtn;
+
+  drawRevealRuler(q, game.lastRoundResults);
+
+  const list = el('revealResults');
+  list.replaceChildren();
+  game.lastRoundResults.forEach((r, pos) => {
+    const row = document.createElement('div');
+    row.className = 'result-row' + (r.isClosest ? ' winner' : '');
+
+    const left = document.createElement('div');
+    left.className = 'res-left';
+    const rank = document.createElement('span');
+    rank.className = 'res-rank';
+    rank.textContent = String(pos + 1);
+    const bar = document.createElement('span');
+    bar.className = 'res-color';
+    bar.style.background = PLAYER_COLORS[r.idx % PLAYER_COLORS.length];
+
+    const info = document.createElement('div');
+    info.className = 'res-info';
+    const nameLine = document.createElement('div');
+    nameLine.className = 'res-name-line';
+    const name = document.createElement('span');
+    name.className = 'res-name';
+    name.textContent = playerDisplayName(r.idx);
+    nameLine.appendChild(name);
+    if (r.isClosest) {
+      const badge = document.createElement('span');
+      badge.className = 'res-tag';
+      badge.textContent = t.closestBadge;
+      nameLine.appendChild(badge);
+    }
+    if (r.isExact) {
+      const bonus = document.createElement('span');
+      bonus.className = 'res-tag bonus';
+      bonus.textContent = t.exactBonus;
+      nameLine.appendChild(bonus);
+    }
+    const detail = document.createElement('span');
+    detail.className = 'res-detail mono';
+    const errText = q.isYear
+      ? formatStr(t.errAbs, { v: formatNum(r.absErr, q.step), unit: unitText })
+      : formatStr(t.errPct, { v: formatPct(r.pctErr) });
+    detail.textContent = `${errText} · ${formatStr(t.totalPts, { pts: game.scores[r.idx] })}`;
+    info.append(nameLine, detail);
+    left.append(rank, bar, info);
+
+    const right = document.createElement('div');
+    right.className = 'res-right';
+    const guessEl = document.createElement('span');
+    guessEl.className = 'res-guess';
+    guessEl.textContent = `${formatNum(r.guess, q.step)} ${unitText}`;
+    const ptsEl = document.createElement('span');
+    ptsEl.className = 'res-pts';
+    ptsEl.textContent = formatStr(t.ptsEarned, { pts: r.pts });
+    right.append(guessEl, ptsEl);
+
+    row.append(left, right);
+    list.appendChild(row);
+  });
+}
+
+function drawRevealRuler(q, results) {
+  const svg = el('revealRuler');
+  const ns = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  };
+  svg.replaceChildren();
+
+  const W = 640;
+  const H = 210;
+  const padX = 36;
+  const axisY = 128;
+  const span = q.max - q.min || 1;
+  const toX = v => padX + ((v - q.min) / span) * (W - padX * 2);
+
+  // Subtle background band
+  svg.appendChild(mk('rect', { x: 0, y: 0, width: W, height: H, rx: 10, fill: '#F9F7F2' }));
+
+  // Ruler ticks (20 intervals)
+  for (let i = 0; i <= 20; i++) {
+    const tx = padX + (i / 20) * (W - padX * 2);
+    const major = i % 5 === 0;
+    svg.appendChild(mk('line', {
+      x1: tx, y1: axisY, x2: tx, y2: axisY + (major ? 14 : 7),
+      stroke: major ? '#5C574E' : '#B6AE9E', 'stroke-width': major ? 1.6 : 1
+    }));
+  }
+  // Baseline
+  svg.appendChild(mk('line', { x1: padX, y1: axisY, x2: W - padX, y2: axisY, stroke: '#171614', 'stroke-width': 2 }));
+
+  // Min / Mid / Max labels
+  const labels = [
+    { x: padX, anchor: 'start', text: formatNum(q.min, q.step) },
+    { x: W / 2, anchor: 'middle', text: formatNum((q.min + q.max) / 2, q.step) },
+    { x: W - padX, anchor: 'end', text: formatNum(q.max, q.step) }
+  ];
+  for (const lb of labels) {
+    const txt = mk('text', {
+      x: lb.x, y: axisY + 34, 'text-anchor': lb.anchor,
+      fill: '#5C574E', 'font-size': 13, 'font-family': 'ui-monospace, Consolas, monospace'
+    });
+    txt.textContent = lb.text;
+    svg.appendChild(txt);
+  }
+
+  // Player error bands & staggered flag pins (sorted by x so neighboring tags alternate vertical tiers)
+  const ansX = toX(q.answer);
+  const byX = results.slice().sort((a, b) => a.guess - b.guess);
+  const tiers = [82, 54, 28];
+  const lastAtTier = [-999, -999, -999];
+
+  for (const r of byX) {
+    const gx = toX(r.guess);
+    const col = PLAYER_COLORS[r.idx % PLAYER_COLORS.length];
+
+    // Error connector line on axis
+    svg.appendChild(mk('line', {
+      x1: gx, y1: axisY, x2: ansX, y2: axisY,
+      stroke: col, 'stroke-width': 4, 'stroke-opacity': 0.25
+    }));
+
+    // Pick tier with space
+    let tierIdx = 0;
+    for (let tIdx = 0; tIdx < tiers.length; tIdx++) {
+      if (gx - lastAtTier[tIdx] > 66) { tierIdx = tIdx; break; }
+      tierIdx = tIdx;
+    }
+    const labelY = tiers[tierIdx];
+    lastAtTier[tierIdx] = gx;
+
+    svg.appendChild(mk('line', {
+      x1: gx, y1: axisY, x2: gx, y2: labelY + 10,
+      stroke: col, 'stroke-width': 1.8
+    }));
+    svg.appendChild(mk('circle', {
+      cx: gx, cy: axisY, r: 5.5, fill: col, stroke: '#FFFFFF', 'stroke-width': 1.8
+    }));
+    const badgeW = 46;
+    const bx = Math.max(8, Math.min(W - badgeW - 8, gx - badgeW / 2));
+    svg.appendChild(mk('rect', {
+      x: bx, y: labelY - 12, width: badgeW, height: 22, rx: 5, fill: col
+    }));
+    const pTxt = mk('text', {
+      x: bx + badgeW / 2, y: labelY + 3, 'text-anchor': 'middle',
+      fill: '#FFFFFF', 'font-size': 11, 'font-weight': 700,
+      'font-family': 'ui-monospace, Consolas, monospace'
+    });
+    pTxt.textContent = '#' + (r.idx + 1);
+    svg.appendChild(pTxt);
+  }
+
+  // Correct answer red vernier line on top
+  svg.appendChild(mk('line', {
+    x1: ansX, y1: 12, x2: ansX, y2: axisY + 20,
+    stroke: '#B9381E', 'stroke-width': 3, 'stroke-dasharray': '5,3'
+  }));
+  svg.appendChild(mk('polygon', {
+    points: `${ansX - 7},${axisY + 2} ${ansX + 7},${axisY + 2} ${ansX},${axisY + 13}`,
+    fill: '#B9381E'
+  }));
+  const ansPillW = 88;
+  const ax = Math.max(8, Math.min(W - ansPillW - 8, ansX - ansPillW / 2));
+  svg.appendChild(mk('rect', {
+    x: ax, y: axisY + 42, width: ansPillW, height: 26, rx: 6, fill: '#B9381E'
+  }));
+  const ansTxt = mk('text', {
+    x: ax + ansPillW / 2, y: axisY + 60, 'text-anchor': 'middle',
+    fill: '#FFFFFF', 'font-size': 13, 'font-weight': 700,
+    'font-family': 'ui-monospace, Consolas, monospace'
+  });
+  ansTxt.textContent = formatNum(q.answer, q.step);
+  svg.appendChild(ansTxt);
+}
+
+// ==================== SCREEN 4: SUMMARY ====================
+function rankedStandings() {
+  return Array.from({ length: setup.playerCount }, (_, i) => {
+    const count = game.errCount[i] || 1;
+    return {
+      idx: i,
+      score: game.scores[i] || 0,
+      wins: game.wins[i] || 0,
+      avgErr: (game.errSum[i] || 0) / count,
+      best: game.bestCall[i] || null
+    };
+  }).sort((a, b) => b.score - a.score || a.avgErr - b.avgErr || b.wins - a.wins);
+}
+
+function renderSummary() {
+  const t = ui();
+  const rows = rankedStandings();
+  if (!rows.length) return;
+  const topScore = rows[0].score;
+  const topErr = rows[0].avgErr;
+  const champs = rows.filter(r => r.score === topScore && Math.abs(r.avgErr - topErr) < 0.05);
+
+  if (champs.length === 1) {
+    el('championName').textContent = formatStr(t.winnerTitle, { name: playerDisplayName(champs[0].idx) });
+  } else {
+    el('championName').textContent = formatStr(t.winnerTie, {
+      names: champs.map(c => playerDisplayName(c.idx)).join(' · ')
+    });
+  }
+  el('championStats').textContent = formatStr(t.winnerStats, {
+    pts: champs[0].score,
+    err: formatPct(champs[0].avgErr),
+    wins: champs[0].wins
+  });
+
+  const list = el('summaryList');
+  list.replaceChildren();
+  rows.forEach((r, pos) => {
+    const row = document.createElement('div');
+    row.className = 'result-row' + (pos === 0 ? ' winner' : '');
+
+    const left = document.createElement('div');
+    left.className = 'res-left';
+    const rank = document.createElement('span');
+    rank.className = 'res-rank';
+    rank.textContent = String(pos + 1);
+    const bar = document.createElement('span');
+    bar.className = 'res-color';
+    bar.style.background = PLAYER_COLORS[r.idx % PLAYER_COLORS.length];
+
+    const info = document.createElement('div');
+    info.className = 'res-info';
+    const name = document.createElement('span');
+    name.className = 'res-name';
+    name.textContent = playerDisplayName(r.idx);
+    const detail = document.createElement('span');
+    detail.className = 'res-detail mono';
+    detail.textContent = `${formatStr(t.avgErr, { v: formatPct(r.avgErr) })} · ${formatStr(t.winsCount, { n: r.wins })}`;
+    info.append(name, detail);
+    if (r.best) {
+      const best = document.createElement('span');
+      best.className = 'res-detail';
+      best.textContent = formatStr(t.bestCall, { q: r.best.qText.slice(0, 26), err: formatPct(r.best.errPct) });
+      info.appendChild(best);
+    }
+    left.append(rank, bar, info);
+
+    const right = document.createElement('div');
+    right.className = 'res-right';
+    const pts = document.createElement('span');
+    pts.className = 'res-guess';
+    pts.textContent = formatStr(t.totalPts, { pts: r.score });
+    right.appendChild(pts);
+
+    row.append(left, right);
+    list.appendChild(row);
+  });
+}
+
+// ==================== CUSTOM QUESTIONS PARSER ====================
+function parseCustomLines(text) {
+  const t = ui();
+  const lines = text.split(/\r?\n/).map((line, i) => ({ raw: line.trim(), num: i + 1 })).filter(l => l.raw);
+  if (!lines.length) return { error: t.customEmptyErr, items: [] };
+  const items = [];
+  for (const { raw, num } of lines) {
+    const cols = raw.split('|').map(s => s.trim());
+    if (cols.length < 5) {
+      return { error: formatStr(t.customErrLine, { line: num, reason: t.customErrCols }), items: [] };
+    }
+    const [prompt, ansRaw, unit, minRaw, maxRaw, note] = cols;
+    const answer = Number(ansRaw.replaceAll(',', ''));
+    const min = Number(minRaw.replaceAll(',', ''));
+    const max = Number(maxRaw.replaceAll(',', ''));
+    if (!prompt || !unit || !Number.isFinite(answer) || !Number.isFinite(min) || !Number.isFinite(max)) {
+      return { error: formatStr(t.customErrLine, { line: num, reason: t.customErrNum }), items: [] };
+    }
+    if (!(min < max && answer >= min && answer <= max)) {
+      return { error: formatStr(t.customErrLine, { line: num, reason: t.customErrRange }), items: [] };
+    }
+    const isYear = /^(1[0-9]{3}|20[0-9]{2}|2100)$/.test(ansRaw.trim()) && /年|year/i.test(unit);
+    items.push({
+      id: 'custom-' + num,
+      pack: 'custom',
+      min, max,
+      step: isYear ? 1 : computeAutoStep(min, max),
+      answer,
+      isYear,
+      unit: { 'zh-TW': unit, en: unit },
+      q: { 'zh-TW': prompt, en: prompt },
+      note: { 'zh-TW': note || '', en: note || '' }
+    });
+  }
+  return { error: '', items };
+}
+
+// ==================== SHARE / COPY ====================
+async function shareText(text) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: ui().appName, text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast(ui().copied);
+      return;
+    }
+  } catch { /* fall back below */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    const ok = document.execCommand('copy');
+    showToast(ok ? ui().copied : ui().copyFail);
+  } catch {
+    showToast(ui().copyFail);
+  } finally {
+    ta.remove();
+  }
+}
+
+function buildShareUrl() {
+  return location.protocol.startsWith('http')
+    ? location.origin + location.pathname
+    : 'https://peterkuo.github.io/life-dial/';
+}
+
+// ==================== EVENT WIRING ====================
+function bindEvents() {
+  // Language selector
+  el('language').addEventListener('change', e => {
+    const val = e.target.value;
+    manualLang = val && Object.hasOwn(messages, val) ? val : '';
+    if (manualLang) safeSet(LANG_KEY, manualLang);
+    else safeRemove(LANG_KEY);
+    applyLanguage();
+  });
+
+  // Sound toggle
+  el('btnSound').addEventListener('click', () => {
+    setup.sound = !setup.sound;
+    saveSetup();
+    updateSoundButton();
+    if (setup.sound) {
+      ensureAudio();
+      playRatchetTick(1);
+    } else {
+      suspendAudio();
+    }
+  });
+
+  // Help dialog
+  const dialog = el('helpDialog');
+  el('help').addEventListener('click', () => {
+    if (!dialog.open) dialog.showModal();
+  });
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  // Restart top button & modal
+  el('btnRestartTop').addEventListener('click', () => {
+    el('restartModal').hidden = false;
+  });
+  el('btnRestartCancel').addEventListener('click', () => {
+    el('restartModal').hidden = true;
+  });
+  el('btnRestartConfirm').addEventListener('click', () => {
+    el('restartModal').hidden = true;
+    setScreen('setup');
+  });
+
+  // Setup controls
+  el('btnPMinus').addEventListener('click', () => {
+    if (setup.playerCount > MIN_PLAYERS) {
+      setup.playerCount -= 1;
+      saveSetup();
+      renderSetup();
+    }
+  });
+  el('btnPPlus').addEventListener('click', () => {
+    if (setup.playerCount < MAX_PLAYERS) {
+      setup.playerCount += 1;
+      saveSetup();
+      renderSetup();
+    }
+  });
+  for (const btn of el('roundsGroup').querySelectorAll('.seg-btn')) {
+    btn.addEventListener('click', () => {
+      setup.roundChoice = btn.dataset.rounds;
+      saveSetup();
+      renderSetup();
+    });
+  }
+  el('chkBlindMode').addEventListener('change', e => {
+    setup.blindMode = Boolean(e.target.checked);
+    saveSetup();
+  });
+  el('btnStartGame').addEventListener('click', startGame);
+  el('btnShareApp').addEventListener('click', () => {
+    shareText(formatStr(ui().shareMsg, { url: buildShareUrl() }));
+  });
+
+  // Rename modal
+  el('btnRenameCancel').addEventListener('click', () => {
+    el('renameModal').hidden = true;
+    renameIndex = -1;
+  });
+  el('btnRenameSave').addEventListener('click', saveRename);
+  el('renameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveRename();
+    }
+  });
+
+  // Pass modal
+  el('btnPassConfirm').addEventListener('click', () => {
+    el('passModal').hidden = true;
+    renderPlay();
+  });
+
+  // Dial controls
+  initDialPointerEvents();
+  bindHoldButton('btnStepDownBig', -10);
+  bindHoldButton('btnStepDown', -1);
+  bindHoldButton('btnStepUp', 1);
+  bindHoldButton('btnStepUpBig', 10);
+
+  el('quickScrubber').addEventListener('input', e => {
+    ensureAudio();
+    const q = currentQuestion();
+    const val = Number(e.target.value);
+    const dir = val >= game.currentVal ? 1 : -1;
+    if (setDialValue(val, true, dir)) {
+      const ratio = (game.currentVal - q.min) / (q.max - q.min || 1);
+      game.dialAngle = ratio * Math.PI * 2;
+      scheduleDialDraw();
+    }
+  });
+
+  el('btnLockGuess').addEventListener('click', lockCurrentGuess);
+
+  // Reveal & summary
+  el('btnNextQuestion').addEventListener('click', () => {
+    if (game.qIndex >= game.deck.length - 1) {
+      playRevealChord();
+      setScreen('summary');
+    } else {
+      startRound(game.qIndex + 1);
+      setScreen('play');
+    }
+  });
+  el('btnPlayAgain').addEventListener('click', startGame);
+  el('btnBackSetup').addEventListener('click', () => setScreen('setup'));
+  el('btnShareResult').addEventListener('click', () => {
+    const t = ui();
+    const rows = rankedStandings();
+    const lines = [t.resultHeader];
+    rows.forEach((r, idx) => {
+      lines.push(formatStr(t.resultRow, {
+        rank: idx + 1,
+        name: playerDisplayName(r.idx),
+        pts: r.score,
+        err: formatPct(r.avgErr),
+        wins: r.wins
+      }));
+    });
+    lines.push(buildShareUrl());
+    shareText(lines.join('\n'));
+  });
+
+  // Custom question importer
+  el('btnCustomSample').addEventListener('click', () => {
+    el('customInput').value = ui().customPlaceholder;
+    el('customError').hidden = true;
+  });
+  el('btnCustomSave').addEventListener('click', () => {
+    const res = parseCustomLines(el('customInput').value);
+    const errEl = el('customError');
+    if (res.error) {
+      errEl.textContent = res.error;
+      errEl.hidden = false;
+      return;
+    }
+    errEl.hidden = true;
+    customQuestions = res.items;
+    try { safeSet(CUSTOM_KEY, JSON.stringify(customQuestions)); } catch { /* ignore */ }
+    setup.pack = 'custom';
+    saveSetup();
+    el('customStatus').textContent = formatStr(ui().customLoaded, { n: customQuestions.length });
+    showToast(formatStr(ui().customSaved, { n: customQuestions.length }));
+    renderSetup();
+  });
+  el('btnCustomClear').addEventListener('click', () => {
+    customQuestions = [];
+    el('customInput').value = '';
+    el('customError').hidden = true;
+    safeRemove(CUSTOM_KEY);
+    if (setup.pack === 'custom') setup.pack = 'all';
+    saveSetup();
+    el('customStatus').textContent = ui().customEmpty;
+    showToast(ui().customCleared);
+    renderSetup();
+  });
+
+  // Error boundary
+  el('btnErrorReload').addEventListener('click', () => location.reload());
+  el('btnErrorReset').addEventListener('click', () => {
+    safeRemove(STORE_KEY);
+    safeRemove(CUSTOM_KEY);
+    safeRemove(LANG_KEY);
+    location.reload();
+  });
+  el('btnErrorClose').addEventListener('click', () => {
+    el('errorBoundary').hidden = true;
+  });
+
+  // Global keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.key === 'Escape') {
+      if (dialog.open) dialog.close();
+      else if (!el('renameModal').hidden) { el('renameModal').hidden = true; renameIndex = -1; }
+      else if (!el('restartModal').hidden) el('restartModal').hidden = true;
+      else if (!el('passModal').hidden) { el('passModal').hidden = true; renderPlay(); }
+      return;
+    }
+    if (typing || dialog.open) return;
+    if (e.key === '?') {
+      e.preventDefault();
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+    if (currentScreen === 'play' && el('passModal').hidden && el('restartModal').hidden) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeDial(e.shiftKey ? -10 : -1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); nudgeDial(e.shiftKey ? 10 : 1); }
+      else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); lockCurrentGuess(); }
+    } else if (currentScreen === 'reveal' && e.key === 'Enter' && tag !== 'BUTTON') {
+      e.preventDefault();
+      el('btnNextQuestion').click();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (currentScreen === 'play') scheduleDialDraw();
+  });
+}
+
+// ==================== BOOT ====================
+loadState();
+bindEvents();
+applyLanguage();
+</script>
+</body>
+</html>
