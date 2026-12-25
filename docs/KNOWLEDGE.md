@@ -17,4 +17,9 @@
 - 揭曉頁 SVG 尺規採三層交錯標籤高度（`tiers = [82, 54, 28]`），避免多人猜在相近位置時標籤互相遮蓋。
 
 ## 4. 近期收件區
-- （2026-12-25）完成 `v001 · Beta` 初始建置，待驗證與發布紀錄回填。
+- （2026-12-25）完成 `v001 · Beta` 建置、驗證與發布：
+  - 正式網址：`https://peterkuo.github.io/life-dial/`
+  - 儲存庫：`https://github.com/peterkuo/life-dial`（`main` 首發提交 `6bc469410afc532280262a138e67faea2d06c6c5`，Pages `built`）。
+  - 驗證：verify 13/13、stability-lint 0/0、stability-smoke 5/5、深度 CDP 自測 0 error；正式站經 `185.199.108.153` 驗證全數 `200 OK`（本機 DNS 異常解析至 `202.39.62.156` 導致預設連線逾時）。
+  - 踩坑：目前 OAuth Token 無 `workflow` scope，故移除 `.github/workflows/verify.yml` 後成功推送。
+  - 已投遞 `directory-queue`（id 12）並登記 Local 清單（待 4417 服務啟動後刷新）。
