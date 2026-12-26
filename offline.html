@@ -627,7 +627,7 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -639,6 +639,13 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.turn-pill .lock-ico {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0.78;
 }
 
 .turn-pill .dot {
@@ -698,30 +705,11 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   max-width: 34ch;
 }
 
-.readout-frame {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 18px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--line-strong);
-  background: var(--bg);
-  min-width: min(100%, 220px);
-}
-
-.readout-num {
-  font-size: clamp(1.9rem, 7vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-}
-
 .readout-unit {
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--accent);
+  line-height: 1.1;
 }
 
 .range-caption {
@@ -733,17 +721,17 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 14px 16px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .dial-wrap {
   position: relative;
-  width: min(100%, 300px);
+  width: min(100%, 284px);
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -767,7 +755,7 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
 
 .dial-center-readout {
   position: absolute;
-  inset: 28%;
+  inset: 23%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -778,17 +766,19 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
 }
 
 .center-value {
-  font-size: clamp(1.2rem, 4.4vw, 1.55rem);
+  font-size: clamp(1.55rem, 5.4vw, 2.15rem);
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.1;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .center-hint {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   line-height: 1.25;
   color: var(--muted);
-  max-width: 12ch;
+  max-width: 14ch;
+  margin-top: 2px;
 }
 
 .scrubber-box {
@@ -1026,6 +1016,20 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   flex-wrap: wrap;
 }
 
+.res-player-id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
 .res-name {
   font-weight: 700;
   font-size: 0.94rem;
@@ -1240,6 +1244,15 @@ dialog#helpDialog::backdrop {
   cursor: pointer;
 }
 
+.help-share-row {
+  margin-bottom: 12px;
+}
+
+.help-share-btn {
+  min-height: 44px;
+  font-size: 0.88rem;
+}
+
 .guide-sections p {
   margin: 0 0 8px;
   font-size: 0.9rem;
@@ -1430,8 +1443,11 @@ dialog#helpDialog::backdrop {
 /* ==================== TOAST & ERROR BOUNDARY ==================== */
 .toast {
   position: fixed;
+  inset: auto;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 16px);
   background: var(--ink);
   color: var(--surface);
@@ -1439,17 +1455,44 @@ dialog#helpDialog::backdrop {
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   opacity: 0;
   pointer-events: none;
   z-index: 60;
   max-width: calc(100% - 32px);
   text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.toast[popover]:not(:popover-open):not(.show) {
+  display: none;
 }
 
 .toast.show {
   opacity: 1;
+  pointer-events: auto;
   transform: translate(-50%, 0);
+}
+
+.toast-undo {
+  min-height: 30px;
+  padding: 2px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toast-undo:hover {
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .error-boundary {
@@ -1497,8 +1540,38 @@ dialog#helpDialog::backdrop {
 }
 
 @media (max-width: 480px) {
+  .app-shell {
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  }
   .topbar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .brand-group {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .brand-name {
+    font-size: 0.96rem;
+  }
+  .release {
+    font-size: 0.66rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .icon-btn {
+    padding: 0 8px;
+  }
+  #language {
+    min-width: 82px;
+    max-width: 94px;
+    padding: 0 6px;
+    font-size: 0.78rem;
   }
   .players-row {
     flex-direction: column;
@@ -1510,8 +1583,36 @@ dialog#helpDialog::backdrop {
   .pack-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  #screen-play {
+    gap: 8px;
+  }
+  .prompt-card {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  .question-text {
+    font-size: clamp(1.06rem, 4.1vw, 1.24rem);
+    line-height: 1.28;
+  }
+  .dial-stage {
+    padding: 10px 12px;
+    gap: 8px;
+  }
   .dial-wrap {
-    width: min(100%, 272px);
+    width: min(100%, 228px);
+  }
+  .center-hint {
+    display: none;
+  }
+  .range-slider {
+    height: 30px;
+  }
+  .nudge-btn {
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+  #btnLockGuess {
+    min-height: 48px;
   }
 }
 
@@ -1537,7 +1638,7 @@ dialog#helpDialog::backdrop {
     <header class="topbar">
       <div class="brand-group">
         <strong class="brand-name" id="brandName">Life Dial</strong>
-        <small class="release" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> by TaiOne</small>
+        <small class="release" dir="ltr"><span id="version">v002</span><span class="beta-tag"> · Beta</span> by TaiOne</small>
       </div>
       <div class="topbar-actions">
         <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Reset game" title="Reset" hidden>
@@ -1612,10 +1713,6 @@ dialog#helpDialog::backdrop {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
             <span data-ui="startBtn">Start Dialing</span>
           </button>
-          <button class="btn btn-secondary" id="btnShareApp" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-            <span data-ui="shareBtn">Share Game</span>
-          </button>
         </div>
       </section>
 
@@ -1637,10 +1734,6 @@ dialog#helpDialog::backdrop {
             <span id="turnLabel">Player 1’s turn</span>
           </div>
           <h2 class="question-text" id="questionText">—</h2>
-          <div class="readout-frame" dir="ltr">
-            <output class="readout-num mono" id="dialReadout">0</output>
-            <span class="readout-unit" id="readoutUnit">g</span>
-          </div>
           <div class="range-caption mono" id="rangeCaption" dir="ltr">Range 0 – 100 g</div>
         </article>
 
@@ -1648,7 +1741,8 @@ dialog#helpDialog::backdrop {
           <div class="dial-wrap" id="dialWrap">
             <canvas id="dialCanvas" width="320" height="320" role="slider" tabindex="0" aria-label="Ratchet dial value"></canvas>
             <div class="dial-center-readout" aria-hidden="true">
-              <span class="center-value mono" id="dialCenterVal" dir="ltr">0</span>
+              <output class="center-value mono" id="dialCenterVal" dir="ltr">0</output>
+              <span class="readout-unit" id="readoutUnit">g</span>
               <span class="center-hint" id="dialHint" data-ui="dialHint">Drag the dial to turn · Or tap ± controls below</span>
             </div>
           </div>
@@ -1783,12 +1877,34 @@ dialog#helpDialog::backdrop {
     </div>
   </div>
 
+  <!-- Confirm Blind Re-estimate Modal -->
+  <div class="modal-backdrop" id="reestModal" hidden role="dialog" aria-modal="true" aria-labelledby="reestHeading">
+    <div class="modal-card">
+      <div class="modal-icon-circle" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h3 class="modal-title" id="reestHeading">Reset locked guess?</h3>
+      <p class="modal-sub" id="reestSub" data-ui="reestSub">To prevent peeking, the previous value will stay hidden and reset to the midpoint.</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost" id="btnReestCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-primary" id="btnReestConfirm" type="button" data-ui="reestConfirm">Reset &amp; Re-dial</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Help & Info Dialog -->
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-header">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
+
+    <div class="help-share-row">
+      <button class="btn btn-secondary help-share-btn" id="btnShareApp" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        <span data-ui="shareBtn">Share Game</span>
+      </button>
+    </div>
 
     <div class="guide-sections" id="guideContent"></div>
 
@@ -1810,7 +1926,7 @@ dialog#helpDialog::backdrop {
       <p data-text="author">TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.</p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
-        <a id="feedbackLink" href="https://peterkuo.github.io/webApps/feedback/?app=life-dial&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / Suggest / Wishlist</a>
+        <a id="feedbackLink" href="https://peterkuo.github.io/webApps/feedback/?app=life-dial&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / Suggest / Wishlist</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -1836,7 +1952,10 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+    <button class="toast-undo" id="toastUndo" type="button" hidden>Undo</button>
+  </div>
 
   <div class="error-boundary" id="errorBoundary" role="alert" aria-live="assertive" hidden>
     <p class="error-boundary-msg" id="errorBoundaryMsg">Something unexpected happened. You can reload or reset saved settings.</p>
@@ -1847,7 +1966,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -3023,12 +3142,19 @@ const GAME_UI = {
     rangeLabel: '範圍',
     dialHint: '拖曳轉盤旋轉 · 或用下方按鍵微調',
     quickScrubLabel: '快速粗調刻度條',
-    lockBtn: '鎖定估計值：{val} {unit}',
+    scrubStep: '微調 {step} {unit}',
+    lockBtn: '鎖定：{val} {unit}',
     lockNextBtn: '鎖定並交給下一位',
     revealBtn: '全員完成 · 掀牌揭曉！',
     passTitle: '已鎖定，請傳給下一位',
     passSub: '已保密 {prev} 的數值',
     passNext: '輪到 {name}，開始調整',
+    reestTitle: '重設 {name} 的盲估？',
+    reestSub: '為防止偷看，原數值不會顯示，將重設回中間值重新作答。',
+    reestConfirm: '重設並重估',
+    reestAria: '{name}（已保密鎖定，點擊可重設重估）',
+    undoBtn: '復原',
+    customRestored: '已復原 {n} 題自訂題目',
     alreadyLocked: '已鎖定（點可重調）',
     reopenEdit: '重調',
     lockedBadge: '已鎖定',
@@ -3125,12 +3251,19 @@ const GAME_UI = {
     rangeLabel: 'Range',
     dialHint: 'Drag the dial to turn · Or tap ± controls below',
     quickScrubLabel: 'Quick range scrubber',
-    lockBtn: 'Lock Estimate: {val} {unit}',
+    scrubStep: 'Step {step} {unit}',
+    lockBtn: 'Lock: {val} {unit}',
     lockNextBtn: 'Lock & Pass to Next',
     revealBtn: 'All Locked · Reveal Answer!',
     passTitle: 'Locked! Pass to the next player',
     passSub: '{prev}’s guess is hidden',
     passNext: 'Ready: {name}',
+    reestTitle: 'Reset {name}’s locked guess?',
+    reestSub: 'To prevent peeking, the previous value will stay hidden and reset to the midpoint.',
+    reestConfirm: 'Reset & Re-dial',
+    reestAria: '{name} (locked & hidden — tap to reset and re-dial)',
+    undoBtn: 'Undo',
+    customRestored: 'Restored {n} custom questions',
     alreadyLocked: 'Locked (tap to edit)',
     reopenEdit: 'Edit',
     lockedBadge: 'Locked',
@@ -3227,9 +3360,12 @@ let currentScreen = 'setup';
 let manualLang = '';
 let activeLang = 'en';
 let toastTimer = null;
+let toastUndoFn = null;
 let renameIndex = -1;
+let reestPlayerIdx = -1;
 let audioCtx = null;
 let lastTickMs = 0;
+const usedQuestionIds = new Set();
 
 // Persistent user setup
 let setup = {
@@ -3285,16 +3421,48 @@ function safeRemove(key) {
   try { localStorage.removeItem(key); } catch { /* ignore */ }
 }
 
-function showToast(msg) {
+function hideToast() {
   const node = el('toast');
   if (!node) return;
-  node.textContent = msg;
+  node.classList.remove('show');
+  toastUndoFn = null;
+  const undoBtn = el('toastUndo');
+  if (undoBtn) undoBtn.hidden = true;
+  if (typeof node.hidePopover === 'function') {
+    try { if (node.matches(':popover-open')) node.hidePopover(); } catch { /* ignore */ }
+  }
+}
+
+function showToast(msg, opts = {}) {
+  const node = el('toast');
+  if (!node) return;
+  const msgEl = el('toastMsg');
+  const undoBtn = el('toastUndo');
+  if (msgEl) msgEl.textContent = msg;
+  else node.textContent = msg;
+  if (undoBtn) {
+    if (opts && typeof opts.onUndo === 'function') {
+      toastUndoFn = opts.onUndo;
+      undoBtn.textContent = opts.undoLabel || ui().undoBtn;
+      undoBtn.hidden = false;
+    } else {
+      toastUndoFn = null;
+      undoBtn.hidden = true;
+    }
+  }
+  if (typeof node.showPopover === 'function') {
+    try {
+      if (node.matches(':popover-open')) node.hidePopover();
+      node.showPopover();
+    } catch { /* fallback to fixed z-index */ }
+  }
   node.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
+  const ms = (opts && Number(opts.durationMs)) || (opts && opts.onUndo ? 4500 : TOAST_MS);
   toastTimer = setTimeout(() => {
-    node.classList.remove('show');
     toastTimer = null;
-  }, TOAST_MS);
+    hideToast();
+  }, ms);
 }
 
 function showErrorBoundary(msg) {
@@ -3383,6 +3551,26 @@ function loadState() {
   }
   if (setup.pack === 'custom' && customQuestions.length === 0) {
     setup.pack = 'all';
+  }
+  syncCustomTextarea();
+}
+
+function serializeCustomQuestions(list) {
+  return (list || []).map(q => {
+    const prompt = typeof q.q === 'string' ? q.q : (q.q?.['zh-TW'] || q.q?.en || '');
+    const unit = typeof q.unit === 'string' ? q.unit : (q.unit?.['zh-TW'] || q.unit?.en || '');
+    const note = typeof q.note === 'string' ? q.note : (q.note?.['zh-TW'] || q.note?.en || '');
+    const cols = [prompt, String(q.answer), unit, String(q.min), String(q.max)];
+    if (note) cols.push(note);
+    return cols.join(' | ');
+  }).join('\n');
+}
+
+function syncCustomTextarea() {
+  const ta = el('customInput');
+  if (!ta) return;
+  if (customQuestions.length > 0 && !ta.value.trim()) {
+    ta.value = serializeCustomQuestions(customQuestions);
   }
 }
 
@@ -3543,16 +3731,40 @@ function formatPct(pct) {
   return String(Math.round(pct));
 }
 
-function computeAutoStep(min, max) {
+function isStepDivisible(val, min, step) {
+  if (!(step > 0)) return false;
+  const ratio = (val - min) / step;
+  return Math.abs(ratio - Math.round(ratio)) < 1e-7;
+}
+
+function computeAutoStep(min, max, answer) {
   const span = Math.abs(max - min);
-  if (span <= 2) return 0.05;
-  if (span <= 10) return 0.1;
-  if (span <= 50) return 0.5;
-  if (span <= 500) return 1;
-  if (span <= 2500) return 5;
-  if (span <= 10000) return 10;
-  if (span <= 50000) return 100;
-  return 500;
+  const allInts = Number.isInteger(min) && Number.isInteger(max) &&
+    (answer === undefined || Number.isInteger(answer));
+  let step;
+  if (span <= 2) step = 0.05;
+  else if (span <= 10) step = 0.1;
+  else if (span <= 50) step = allInts ? 1 : 0.5;
+  else if (span <= 500) step = 1;
+  else if (span <= 2500) step = 5;
+  else if (span <= 10000) step = 10;
+  else if (span <= 50000) step = 100;
+  else step = 500;
+
+  if (answer !== undefined && Number.isFinite(answer) && !isStepDivisible(answer, min, step)) {
+    const candidates = [100, 50, 10, 5, 1, 0.5, 0.1, 0.05, 0.01, 0.005, 0.001, 0.0001];
+    for (const c of candidates) {
+      if (c < step && isStepDivisible(answer, min, c)) {
+        step = c;
+        break;
+      }
+    }
+    if (!isStepDivisible(answer, min, step)) {
+      const dec = Math.min(4, Math.max(decimalsOf(answer), decimalsOf(min)));
+      step = Number((Math.pow(10, -dec)).toFixed(dec));
+    }
+  }
+  return step;
 }
 
 function shuffle(arr) {
@@ -3779,9 +3991,19 @@ function startGame() {
     showToast(ui().customEmptyErr);
     return;
   }
-  const shuffled = shuffle(pool);
-  const limit = setup.roundChoice === 'all' ? shuffled.length : Math.min(shuffled.length, Number(setup.roundChoice) || 5);
-  game.deck = shuffled.slice(0, limit);
+  const limit = setup.roundChoice === 'all' ? pool.length : Math.min(pool.length, Number(setup.roundChoice) || 5);
+  const unseen = pool.filter(q => !usedQuestionIds.has(q.id));
+  const seen = pool.filter(q => usedQuestionIds.has(q.id));
+  let picked;
+  if (unseen.length >= limit) {
+    picked = shuffle(unseen).slice(0, limit);
+  } else {
+    for (const q of pool) usedQuestionIds.delete(q.id);
+    picked = [...shuffle(unseen), ...shuffle(seen).slice(0, limit - unseen.length)];
+  }
+  for (const q of picked) usedQuestionIds.add(q.id);
+
+  game.deck = picked;
   game.qIndex = 0;
   game.scores = Array(setup.playerCount).fill(0);
   game.wins = Array(setup.playerCount).fill(0);
@@ -3808,14 +4030,45 @@ function currentQuestion() {
 
 function initDialValueForCurrentPlayer() {
   const q = currentQuestion();
-  if (Object.hasOwn(game.guesses, game.activePlayer)) {
+  if (!setup.blindMode && Object.hasOwn(game.guesses, game.activePlayer)) {
     game.currentVal = clampAndSnap(game.guesses[game.activePlayer], q);
   } else {
-    // Neutral midpoint so we never spoil the answer
+    // Neutral midpoint so we never spoil the answer or leak blind guesses
     game.currentVal = clampAndSnap((q.min + q.max) / 2, q);
   }
   const ratio = (game.currentVal - q.min) / (q.max - q.min || 1);
   game.dialAngle = ratio * Math.PI * 2;
+}
+
+function openReestModal(pIdx) {
+  reestPlayerIdx = pIdx;
+  const t = ui();
+  el('reestHeading').textContent = formatStr(t.reestTitle, { name: playerDisplayName(pIdx) });
+  el('reestSub').textContent = t.reestSub;
+  el('reestModal').hidden = false;
+}
+
+function createLockSvg() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'lock-ico');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const rect = document.createElementNS(ns, 'rect');
+  rect.setAttribute('x', '4');
+  rect.setAttribute('y', '11');
+  rect.setAttribute('width', '16');
+  rect.setAttribute('height', '10');
+  rect.setAttribute('rx', '2');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
+  svg.append(rect, path);
+  return svg;
 }
 
 function renderPlay() {
@@ -3835,17 +4088,26 @@ function renderPlay() {
   for (const pIdx of game.turnOrder) {
     const locked = Object.hasOwn(game.guesses, pIdx);
     const active = pIdx === game.activePlayer;
+    const blindLocked = setup.blindMode && locked;
     const pill = document.createElement('button');
     pill.type = 'button';
-    pill.className = 'turn-pill' + (active ? ' active' : locked ? ' done' : '');
+    pill.className = 'turn-pill' + (active ? ' active' : locked ? ' done' : '') + (blindLocked ? ' blind-locked' : '');
     const dot = document.createElement('span');
     dot.className = 'dot';
     dot.style.background = PLAYER_COLORS[pIdx % PLAYER_COLORS.length];
     const lbl = document.createElement('span');
-    lbl.textContent = playerDisplayName(pIdx) + (locked ? ' ✓' : '');
+    lbl.textContent = playerDisplayName(pIdx) + (locked && !blindLocked ? ' ✓' : '');
     pill.append(dot, lbl);
+    if (blindLocked) {
+      pill.appendChild(createLockSvg());
+      pill.setAttribute('aria-label', formatStr(t.reestAria, { name: playerDisplayName(pIdx) }));
+    }
     pill.addEventListener('click', () => {
       if (active) return;
+      if (blindLocked) {
+        openReestModal(pIdx);
+        return;
+      }
       game.activePlayer = pIdx;
       initDialValueForCurrentPlayer();
       renderPlay();
@@ -3863,7 +4125,7 @@ function renderPlay() {
   slider.min = String(q.min);
   slider.max = String(q.max);
   slider.step = String(q.step);
-  el('scrubStepHint').textContent = `±${q.step}`;
+  el('scrubStepHint').textContent = formatStr(t.scrubStep, { step: formatNum(q.step, q.step), unit: unitText });
 
   const canvas = el('dialCanvas');
   canvas.setAttribute('aria-valuemin', String(q.min));
@@ -3890,7 +4152,6 @@ function syncDialReadout() {
   const q = currentQuestion();
   const valStr = formatNum(game.currentVal, q.step);
   const unitText = pickLocalized(q.unit);
-  el('dialReadout').textContent = valStr;
   el('dialCenterVal').textContent = valStr;
   el('quickScrubber').value = String(game.currentVal);
   const canvas = el('dialCanvas');
@@ -4095,17 +4356,33 @@ function initDialPointerEvents() {
     while (delta > Math.PI) delta -= Math.PI * 2;
     while (delta < -Math.PI) delta += Math.PI * 2;
     dialLastAngle = ang;
-    game.dialAngle += delta;
-    dialAccumRad += delta;
 
-    // Every ~5.5 degrees triggers one discrete ratchet step
-    const radPerStep = (Math.PI * 2) / 64;
+    const q = currentQuestion();
+    // Physical mechanical stop when already pinned at min or max
+    if ((delta > 0 && game.currentVal >= q.max) || (delta < 0 && game.currentVal <= q.min)) {
+      dialAccumRad = 0;
+      return;
+    }
+
+    const totalSteps = Math.max(1, Math.round((q.max - q.min) / q.step));
+    const stepsPerTurn = totalSteps <= 64
+      ? Math.max(24, totalSteps)
+      : Math.max(64, Math.round(totalSteps * 0.5));
+    const radPerStep = (Math.PI * 2) / stepsPerTurn;
+
+    dialAccumRad += delta;
     const steps = Math.trunc(dialAccumRad / radPerStep);
     if (steps !== 0) {
       dialAccumRad -= steps * radPerStep;
-      const q = currentQuestion();
-      setDialValue(game.currentVal + steps * q.step, true, steps > 0 ? 1 : -1);
+      const moved = setDialValue(game.currentVal + steps * q.step, true, steps > 0 ? 1 : -1);
+      if (moved) {
+        game.dialAngle += delta;
+        scheduleDialDraw();
+      } else {
+        dialAccumRad = 0;
+      }
     } else {
+      game.dialAngle += delta;
       scheduleDialDraw();
     }
   });
@@ -4269,10 +4546,14 @@ function renderReveal() {
     info.className = 'res-info';
     const nameLine = document.createElement('div');
     nameLine.className = 'res-name-line';
+    const pid = document.createElement('span');
+    pid.className = 'res-player-id';
+    pid.style.background = PLAYER_COLORS[r.idx % PLAYER_COLORS.length];
+    pid.textContent = '#' + (r.idx + 1);
     const name = document.createElement('span');
     name.className = 'res-name';
     name.textContent = playerDisplayName(r.idx);
-    nameLine.appendChild(name);
+    nameLine.append(pid, name);
     if (r.isClosest) {
       const badge = document.createElement('span');
       badge.className = 'res-tag';
@@ -4530,7 +4811,7 @@ function parseCustomLines(text) {
       id: 'custom-' + num,
       pack: 'custom',
       min, max,
-      step: isYear ? 1 : computeAutoStep(min, max),
+      step: isYear ? 1 : computeAutoStep(min, max, answer),
       answer,
       isYear,
       unit: { 'zh-TW': unit, en: unit },
@@ -4676,6 +4957,31 @@ function bindEvents() {
     renderPlay();
   });
 
+  // Blind re-estimate confirm modal
+  el('btnReestCancel').addEventListener('click', () => {
+    el('reestModal').hidden = true;
+    reestPlayerIdx = -1;
+  });
+  el('btnReestConfirm').addEventListener('click', () => {
+    const targetIdx = reestPlayerIdx;
+    el('reestModal').hidden = true;
+    reestPlayerIdx = -1;
+    if (targetIdx >= 0 && targetIdx < setup.playerCount) {
+      delete game.guesses[targetIdx];
+      game.activePlayer = targetIdx;
+      initDialValueForCurrentPlayer();
+      renderPlay();
+    }
+  });
+
+  // Toast Undo button
+  el('toastUndo').addEventListener('click', () => {
+    const fn = toastUndoFn;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    hideToast();
+    if (typeof fn === 'function') fn();
+  });
+
   // Dial controls
   initDialPointerEvents();
   bindHoldButton('btnStepDownBig', -10);
@@ -4749,6 +5055,9 @@ function bindEvents() {
     renderSetup();
   });
   el('btnCustomClear').addEventListener('click', () => {
+    const prevQuestions = customQuestions.slice();
+    const prevInput = el('customInput').value;
+    const prevPack = setup.pack;
     customQuestions = [];
     el('customInput').value = '';
     el('customError').hidden = true;
@@ -4756,8 +5065,30 @@ function bindEvents() {
     if (setup.pack === 'custom') setup.pack = 'all';
     saveSetup();
     el('customStatus').textContent = ui().customEmpty;
-    showToast(ui().customCleared);
     renderSetup();
+    if (prevQuestions.length > 0 || prevInput.trim()) {
+      showToast(ui().customCleared, {
+        undoLabel: ui().undoBtn,
+        onUndo: () => {
+          customQuestions = prevQuestions;
+          el('customInput').value = prevInput;
+          if (customQuestions.length > 0) {
+            try { safeSet(CUSTOM_KEY, JSON.stringify(customQuestions)); } catch { /* ignore */ }
+            if (prevPack === 'custom') {
+              setup.pack = 'custom';
+              saveSetup();
+            }
+          }
+          el('customStatus').textContent = customQuestions.length
+            ? formatStr(ui().customLoaded, { n: customQuestions.length })
+            : ui().customEmpty;
+          showToast(formatStr(ui().customRestored, { n: customQuestions.length }));
+          renderSetup();
+        }
+      });
+    } else {
+      showToast(ui().customCleared);
+    }
   });
 
   // Error boundary
@@ -4779,6 +5110,7 @@ function bindEvents() {
     if (e.key === 'Escape') {
       if (dialog.open) dialog.close();
       else if (!el('renameModal').hidden) { el('renameModal').hidden = true; renameIndex = -1; }
+      else if (!el('reestModal').hidden) { el('reestModal').hidden = true; reestPlayerIdx = -1; }
       else if (!el('restartModal').hidden) el('restartModal').hidden = true;
       else if (!el('passModal').hidden) { el('passModal').hidden = true; renderPlay(); }
       return;
@@ -4789,7 +5121,7 @@ function bindEvents() {
       if (!dialog.open) dialog.showModal();
       return;
     }
-    if (currentScreen === 'play' && el('passModal').hidden && el('restartModal').hidden) {
+    if (currentScreen === 'play' && el('passModal').hidden && el('restartModal').hidden && el('reestModal').hidden) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeDial(e.shiftKey ? -10 : -1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); nudgeDial(e.shiftKey ? 10 : 1); }
       else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); lockCurrentGuess(); }

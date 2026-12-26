@@ -4,7 +4,7 @@ Live app: **https://peterkuo.github.io/life-dial/**
 
 **Life Dial** (`生活神算`) is a zero-ad, offline-ready blind estimation party game built like a calm tactile precision instrument. Up to 8 players or teams take turns dialing in real-world specifications, weights, distances, and timeless trivia on a mechanical ratchet dial — then reveal the red answer line and player flags all at once.
 
-> Current status: **v001 · Beta**
+> Current status: **v002 · Beta**
 
 ## Features
 

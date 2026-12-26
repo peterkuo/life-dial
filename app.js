@@ -12,9 +12,12 @@ let currentScreen = 'setup';
 let manualLang = '';
 let activeLang = 'en';
 let toastTimer = null;
+let toastUndoFn = null;
 let renameIndex = -1;
+let reestPlayerIdx = -1;
 let audioCtx = null;
 let lastTickMs = 0;
+const usedQuestionIds = new Set();
 
 // Persistent user setup
 let setup = {
@@ -70,16 +73,48 @@ function safeRemove(key) {
   try { localStorage.removeItem(key); } catch { /* ignore */ }
 }
 
-function showToast(msg) {
+function hideToast() {
   const node = el('toast');
   if (!node) return;
-  node.textContent = msg;
+  node.classList.remove('show');
+  toastUndoFn = null;
+  const undoBtn = el('toastUndo');
+  if (undoBtn) undoBtn.hidden = true;
+  if (typeof node.hidePopover === 'function') {
+    try { if (node.matches(':popover-open')) node.hidePopover(); } catch { /* ignore */ }
+  }
+}
+
+function showToast(msg, opts = {}) {
+  const node = el('toast');
+  if (!node) return;
+  const msgEl = el('toastMsg');
+  const undoBtn = el('toastUndo');
+  if (msgEl) msgEl.textContent = msg;
+  else node.textContent = msg;
+  if (undoBtn) {
+    if (opts && typeof opts.onUndo === 'function') {
+      toastUndoFn = opts.onUndo;
+      undoBtn.textContent = opts.undoLabel || ui().undoBtn;
+      undoBtn.hidden = false;
+    } else {
+      toastUndoFn = null;
+      undoBtn.hidden = true;
+    }
+  }
+  if (typeof node.showPopover === 'function') {
+    try {
+      if (node.matches(':popover-open')) node.hidePopover();
+      node.showPopover();
+    } catch { /* fallback to fixed z-index */ }
+  }
   node.classList.add('show');
   if (toastTimer) clearTimeout(toastTimer);
+  const ms = (opts && Number(opts.durationMs)) || (opts && opts.onUndo ? 4500 : TOAST_MS);
   toastTimer = setTimeout(() => {
-    node.classList.remove('show');
     toastTimer = null;
-  }, TOAST_MS);
+    hideToast();
+  }, ms);
 }
 
 function showErrorBoundary(msg) {
@@ -168,6 +203,26 @@ function loadState() {
   }
   if (setup.pack === 'custom' && customQuestions.length === 0) {
     setup.pack = 'all';
+  }
+  syncCustomTextarea();
+}
+
+function serializeCustomQuestions(list) {
+  return (list || []).map(q => {
+    const prompt = typeof q.q === 'string' ? q.q : (q.q?.['zh-TW'] || q.q?.en || '');
+    const unit = typeof q.unit === 'string' ? q.unit : (q.unit?.['zh-TW'] || q.unit?.en || '');
+    const note = typeof q.note === 'string' ? q.note : (q.note?.['zh-TW'] || q.note?.en || '');
+    const cols = [prompt, String(q.answer), unit, String(q.min), String(q.max)];
+    if (note) cols.push(note);
+    return cols.join(' | ');
+  }).join('\n');
+}
+
+function syncCustomTextarea() {
+  const ta = el('customInput');
+  if (!ta) return;
+  if (customQuestions.length > 0 && !ta.value.trim()) {
+    ta.value = serializeCustomQuestions(customQuestions);
   }
 }
 
@@ -328,16 +383,40 @@ function formatPct(pct) {
   return String(Math.round(pct));
 }
 
-function computeAutoStep(min, max) {
+function isStepDivisible(val, min, step) {
+  if (!(step > 0)) return false;
+  const ratio = (val - min) / step;
+  return Math.abs(ratio - Math.round(ratio)) < 1e-7;
+}
+
+function computeAutoStep(min, max, answer) {
   const span = Math.abs(max - min);
-  if (span <= 2) return 0.05;
-  if (span <= 10) return 0.1;
-  if (span <= 50) return 0.5;
-  if (span <= 500) return 1;
-  if (span <= 2500) return 5;
-  if (span <= 10000) return 10;
-  if (span <= 50000) return 100;
-  return 500;
+  const allInts = Number.isInteger(min) && Number.isInteger(max) &&
+    (answer === undefined || Number.isInteger(answer));
+  let step;
+  if (span <= 2) step = 0.05;
+  else if (span <= 10) step = 0.1;
+  else if (span <= 50) step = allInts ? 1 : 0.5;
+  else if (span <= 500) step = 1;
+  else if (span <= 2500) step = 5;
+  else if (span <= 10000) step = 10;
+  else if (span <= 50000) step = 100;
+  else step = 500;
+
+  if (answer !== undefined && Number.isFinite(answer) && !isStepDivisible(answer, min, step)) {
+    const candidates = [100, 50, 10, 5, 1, 0.5, 0.1, 0.05, 0.01, 0.005, 0.001, 0.0001];
+    for (const c of candidates) {
+      if (c < step && isStepDivisible(answer, min, c)) {
+        step = c;
+        break;
+      }
+    }
+    if (!isStepDivisible(answer, min, step)) {
+      const dec = Math.min(4, Math.max(decimalsOf(answer), decimalsOf(min)));
+      step = Number((Math.pow(10, -dec)).toFixed(dec));
+    }
+  }
+  return step;
 }
 
 function shuffle(arr) {
@@ -564,9 +643,19 @@ function startGame() {
     showToast(ui().customEmptyErr);
     return;
   }
-  const shuffled = shuffle(pool);
-  const limit = setup.roundChoice === 'all' ? shuffled.length : Math.min(shuffled.length, Number(setup.roundChoice) || 5);
-  game.deck = shuffled.slice(0, limit);
+  const limit = setup.roundChoice === 'all' ? pool.length : Math.min(pool.length, Number(setup.roundChoice) || 5);
+  const unseen = pool.filter(q => !usedQuestionIds.has(q.id));
+  const seen = pool.filter(q => usedQuestionIds.has(q.id));
+  let picked;
+  if (unseen.length >= limit) {
+    picked = shuffle(unseen).slice(0, limit);
+  } else {
+    for (const q of pool) usedQuestionIds.delete(q.id);
+    picked = [...shuffle(unseen), ...shuffle(seen).slice(0, limit - unseen.length)];
+  }
+  for (const q of picked) usedQuestionIds.add(q.id);
+
+  game.deck = picked;
   game.qIndex = 0;
   game.scores = Array(setup.playerCount).fill(0);
   game.wins = Array(setup.playerCount).fill(0);
@@ -593,14 +682,45 @@ function currentQuestion() {
 
 function initDialValueForCurrentPlayer() {
   const q = currentQuestion();
-  if (Object.hasOwn(game.guesses, game.activePlayer)) {
+  if (!setup.blindMode && Object.hasOwn(game.guesses, game.activePlayer)) {
     game.currentVal = clampAndSnap(game.guesses[game.activePlayer], q);
   } else {
-    // Neutral midpoint so we never spoil the answer
+    // Neutral midpoint so we never spoil the answer or leak blind guesses
     game.currentVal = clampAndSnap((q.min + q.max) / 2, q);
   }
   const ratio = (game.currentVal - q.min) / (q.max - q.min || 1);
   game.dialAngle = ratio * Math.PI * 2;
+}
+
+function openReestModal(pIdx) {
+  reestPlayerIdx = pIdx;
+  const t = ui();
+  el('reestHeading').textContent = formatStr(t.reestTitle, { name: playerDisplayName(pIdx) });
+  el('reestSub').textContent = t.reestSub;
+  el('reestModal').hidden = false;
+}
+
+function createLockSvg() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'lock-ico');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2.2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const rect = document.createElementNS(ns, 'rect');
+  rect.setAttribute('x', '4');
+  rect.setAttribute('y', '11');
+  rect.setAttribute('width', '16');
+  rect.setAttribute('height', '10');
+  rect.setAttribute('rx', '2');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M8 11V7a4 4 0 0 1 8 0v4');
+  svg.append(rect, path);
+  return svg;
 }
 
 function renderPlay() {
@@ -620,17 +740,26 @@ function renderPlay() {
   for (const pIdx of game.turnOrder) {
     const locked = Object.hasOwn(game.guesses, pIdx);
     const active = pIdx === game.activePlayer;
+    const blindLocked = setup.blindMode && locked;
     const pill = document.createElement('button');
     pill.type = 'button';
-    pill.className = 'turn-pill' + (active ? ' active' : locked ? ' done' : '');
+    pill.className = 'turn-pill' + (active ? ' active' : locked ? ' done' : '') + (blindLocked ? ' blind-locked' : '');
     const dot = document.createElement('span');
     dot.className = 'dot';
     dot.style.background = PLAYER_COLORS[pIdx % PLAYER_COLORS.length];
     const lbl = document.createElement('span');
-    lbl.textContent = playerDisplayName(pIdx) + (locked ? ' ✓' : '');
+    lbl.textContent = playerDisplayName(pIdx) + (locked && !blindLocked ? ' ✓' : '');
     pill.append(dot, lbl);
+    if (blindLocked) {
+      pill.appendChild(createLockSvg());
+      pill.setAttribute('aria-label', formatStr(t.reestAria, { name: playerDisplayName(pIdx) }));
+    }
     pill.addEventListener('click', () => {
       if (active) return;
+      if (blindLocked) {
+        openReestModal(pIdx);
+        return;
+      }
       game.activePlayer = pIdx;
       initDialValueForCurrentPlayer();
       renderPlay();
@@ -648,7 +777,7 @@ function renderPlay() {
   slider.min = String(q.min);
   slider.max = String(q.max);
   slider.step = String(q.step);
-  el('scrubStepHint').textContent = `±${q.step}`;
+  el('scrubStepHint').textContent = formatStr(t.scrubStep, { step: formatNum(q.step, q.step), unit: unitText });
 
   const canvas = el('dialCanvas');
   canvas.setAttribute('aria-valuemin', String(q.min));
@@ -675,7 +804,6 @@ function syncDialReadout() {
   const q = currentQuestion();
   const valStr = formatNum(game.currentVal, q.step);
   const unitText = pickLocalized(q.unit);
-  el('dialReadout').textContent = valStr;
   el('dialCenterVal').textContent = valStr;
   el('quickScrubber').value = String(game.currentVal);
   const canvas = el('dialCanvas');
@@ -880,17 +1008,33 @@ function initDialPointerEvents() {
     while (delta > Math.PI) delta -= Math.PI * 2;
     while (delta < -Math.PI) delta += Math.PI * 2;
     dialLastAngle = ang;
-    game.dialAngle += delta;
-    dialAccumRad += delta;
 
-    // Every ~5.5 degrees triggers one discrete ratchet step
-    const radPerStep = (Math.PI * 2) / 64;
+    const q = currentQuestion();
+    // Physical mechanical stop when already pinned at min or max
+    if ((delta > 0 && game.currentVal >= q.max) || (delta < 0 && game.currentVal <= q.min)) {
+      dialAccumRad = 0;
+      return;
+    }
+
+    const totalSteps = Math.max(1, Math.round((q.max - q.min) / q.step));
+    const stepsPerTurn = totalSteps <= 64
+      ? Math.max(24, totalSteps)
+      : Math.max(64, Math.round(totalSteps * 0.5));
+    const radPerStep = (Math.PI * 2) / stepsPerTurn;
+
+    dialAccumRad += delta;
     const steps = Math.trunc(dialAccumRad / radPerStep);
     if (steps !== 0) {
       dialAccumRad -= steps * radPerStep;
-      const q = currentQuestion();
-      setDialValue(game.currentVal + steps * q.step, true, steps > 0 ? 1 : -1);
+      const moved = setDialValue(game.currentVal + steps * q.step, true, steps > 0 ? 1 : -1);
+      if (moved) {
+        game.dialAngle += delta;
+        scheduleDialDraw();
+      } else {
+        dialAccumRad = 0;
+      }
     } else {
+      game.dialAngle += delta;
       scheduleDialDraw();
     }
   });
@@ -1054,10 +1198,14 @@ function renderReveal() {
     info.className = 'res-info';
     const nameLine = document.createElement('div');
     nameLine.className = 'res-name-line';
+    const pid = document.createElement('span');
+    pid.className = 'res-player-id';
+    pid.style.background = PLAYER_COLORS[r.idx % PLAYER_COLORS.length];
+    pid.textContent = '#' + (r.idx + 1);
     const name = document.createElement('span');
     name.className = 'res-name';
     name.textContent = playerDisplayName(r.idx);
-    nameLine.appendChild(name);
+    nameLine.append(pid, name);
     if (r.isClosest) {
       const badge = document.createElement('span');
       badge.className = 'res-tag';
@@ -1315,7 +1463,7 @@ function parseCustomLines(text) {
       id: 'custom-' + num,
       pack: 'custom',
       min, max,
-      step: isYear ? 1 : computeAutoStep(min, max),
+      step: isYear ? 1 : computeAutoStep(min, max, answer),
       answer,
       isYear,
       unit: { 'zh-TW': unit, en: unit },
@@ -1461,6 +1609,31 @@ function bindEvents() {
     renderPlay();
   });
 
+  // Blind re-estimate confirm modal
+  el('btnReestCancel').addEventListener('click', () => {
+    el('reestModal').hidden = true;
+    reestPlayerIdx = -1;
+  });
+  el('btnReestConfirm').addEventListener('click', () => {
+    const targetIdx = reestPlayerIdx;
+    el('reestModal').hidden = true;
+    reestPlayerIdx = -1;
+    if (targetIdx >= 0 && targetIdx < setup.playerCount) {
+      delete game.guesses[targetIdx];
+      game.activePlayer = targetIdx;
+      initDialValueForCurrentPlayer();
+      renderPlay();
+    }
+  });
+
+  // Toast Undo button
+  el('toastUndo').addEventListener('click', () => {
+    const fn = toastUndoFn;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    hideToast();
+    if (typeof fn === 'function') fn();
+  });
+
   // Dial controls
   initDialPointerEvents();
   bindHoldButton('btnStepDownBig', -10);
@@ -1534,6 +1707,9 @@ function bindEvents() {
     renderSetup();
   });
   el('btnCustomClear').addEventListener('click', () => {
+    const prevQuestions = customQuestions.slice();
+    const prevInput = el('customInput').value;
+    const prevPack = setup.pack;
     customQuestions = [];
     el('customInput').value = '';
     el('customError').hidden = true;
@@ -1541,8 +1717,30 @@ function bindEvents() {
     if (setup.pack === 'custom') setup.pack = 'all';
     saveSetup();
     el('customStatus').textContent = ui().customEmpty;
-    showToast(ui().customCleared);
     renderSetup();
+    if (prevQuestions.length > 0 || prevInput.trim()) {
+      showToast(ui().customCleared, {
+        undoLabel: ui().undoBtn,
+        onUndo: () => {
+          customQuestions = prevQuestions;
+          el('customInput').value = prevInput;
+          if (customQuestions.length > 0) {
+            try { safeSet(CUSTOM_KEY, JSON.stringify(customQuestions)); } catch { /* ignore */ }
+            if (prevPack === 'custom') {
+              setup.pack = 'custom';
+              saveSetup();
+            }
+          }
+          el('customStatus').textContent = customQuestions.length
+            ? formatStr(ui().customLoaded, { n: customQuestions.length })
+            : ui().customEmpty;
+          showToast(formatStr(ui().customRestored, { n: customQuestions.length }));
+          renderSetup();
+        }
+      });
+    } else {
+      showToast(ui().customCleared);
+    }
   });
 
   // Error boundary
@@ -1564,6 +1762,7 @@ function bindEvents() {
     if (e.key === 'Escape') {
       if (dialog.open) dialog.close();
       else if (!el('renameModal').hidden) { el('renameModal').hidden = true; renameIndex = -1; }
+      else if (!el('reestModal').hidden) { el('reestModal').hidden = true; reestPlayerIdx = -1; }
       else if (!el('restartModal').hidden) el('restartModal').hidden = true;
       else if (!el('passModal').hidden) { el('passModal').hidden = true; renderPlay(); }
       return;
@@ -1574,7 +1773,7 @@ function bindEvents() {
       if (!dialog.open) dialog.showModal();
       return;
     }
-    if (currentScreen === 'play' && el('passModal').hidden && el('restartModal').hidden) {
+    if (currentScreen === 'play' && el('passModal').hidden && el('restartModal').hidden && el('reestModal').hidden) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeDial(e.shiftKey ? -10 : -1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); nudgeDial(e.shiftKey ? 10 : 1); }
       else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); lockCurrentGuess(); }

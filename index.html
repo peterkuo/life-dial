@@ -35,7 +35,7 @@
     <header class="topbar">
       <div class="brand-group">
         <strong class="brand-name" id="brandName">Life Dial</strong>
-        <small class="release" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> by TaiOne</small>
+        <small class="release" dir="ltr"><span id="version">v002</span><span class="beta-tag"> · Beta</span> by TaiOne</small>
       </div>
       <div class="topbar-actions">
         <button class="icon-btn" id="btnRestartTop" type="button" aria-label="Reset game" title="Reset" hidden>
@@ -110,10 +110,6 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
             <span data-ui="startBtn">Start Dialing</span>
           </button>
-          <button class="btn btn-secondary" id="btnShareApp" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-            <span data-ui="shareBtn">Share Game</span>
-          </button>
         </div>
       </section>
 
@@ -135,10 +131,6 @@
             <span id="turnLabel">Player 1’s turn</span>
           </div>
           <h2 class="question-text" id="questionText">—</h2>
-          <div class="readout-frame" dir="ltr">
-            <output class="readout-num mono" id="dialReadout">0</output>
-            <span class="readout-unit" id="readoutUnit">g</span>
-          </div>
           <div class="range-caption mono" id="rangeCaption" dir="ltr">Range 0 – 100 g</div>
         </article>
 
@@ -146,7 +138,8 @@
           <div class="dial-wrap" id="dialWrap">
             <canvas id="dialCanvas" width="320" height="320" role="slider" tabindex="0" aria-label="Ratchet dial value"></canvas>
             <div class="dial-center-readout" aria-hidden="true">
-              <span class="center-value mono" id="dialCenterVal" dir="ltr">0</span>
+              <output class="center-value mono" id="dialCenterVal" dir="ltr">0</output>
+              <span class="readout-unit" id="readoutUnit">g</span>
               <span class="center-hint" id="dialHint" data-ui="dialHint">Drag the dial to turn · Or tap ± controls below</span>
             </div>
           </div>
@@ -281,12 +274,34 @@
     </div>
   </div>
 
+  <!-- Confirm Blind Re-estimate Modal -->
+  <div class="modal-backdrop" id="reestModal" hidden role="dialog" aria-modal="true" aria-labelledby="reestHeading">
+    <div class="modal-card">
+      <div class="modal-icon-circle" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h3 class="modal-title" id="reestHeading">Reset locked guess?</h3>
+      <p class="modal-sub" id="reestSub" data-ui="reestSub">To prevent peeking, the previous value will stay hidden and reset to the midpoint.</p>
+      <div class="modal-btn-row">
+        <button class="btn btn-ghost" id="btnReestCancel" type="button" data-ui="cancel">Cancel</button>
+        <button class="btn btn-primary" id="btnReestConfirm" type="button" data-ui="reestConfirm">Reset &amp; Re-dial</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Help & Info Dialog -->
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-header">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" type="submit" aria-label="Close">×</button>
     </form>
+
+    <div class="help-share-row">
+      <button class="btn btn-secondary help-share-btn" id="btnShareApp" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        <span data-ui="shareBtn">Share Game</span>
+      </button>
+    </div>
 
     <div class="guide-sections" id="guideContent"></div>
 
@@ -328,13 +343,16 @@
       <p data-text="author">TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.</p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps" aria-label="More apps by TaiOne (opens in a new tab)">More apps by TaiOne ↗</a>
-        <a id="feedbackLink" href="https://peterkuo.github.io/webApps/feedback/?app=life-dial&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / Suggest / Wishlist</a>
+        <a id="feedbackLink" href="https://peterkuo.github.io/webApps/feedback/?app=life-dial&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / Suggest / Wishlist</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+    <button class="toast-undo" id="toastUndo" type="button" hidden>Undo</button>
+  </div>
 
   <div class="error-boundary" id="errorBoundary" role="alert" aria-live="assertive" hidden>
     <p class="error-boundary-msg" id="errorBoundaryMsg">Something unexpected happened. You can reload or reset saved settings.</p>

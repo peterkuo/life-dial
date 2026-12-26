@@ -4,7 +4,7 @@
 跨世代過年圍爐、尾牙與朋友聚會用的單機傳看／投影幕盲估轉盤遊戲。2～8 位玩家或隊伍輪流撥動實體機械棘輪轉盤盲估生活實物規格，掀牌揭曉紅線答案與誤差百分比，加冕「生活神算王」。
 
 ## 使用者已確認的偏好、專案例外及原因
-- 首版標記為 `v001 · Beta`（2026-12-25 全程自主授權建立並發布）。
+- 現況版號：`v002 · Beta`（2026-12-26 依 `docs/REVIEW.md` 完成關鍵 Bug 與 Top 3 修繕；首版 `v001 · Beta` 於 2026-12-25 自主授權建立並發布）。
 - 語言：完整繁體中文（`zh-TW`）與英文（`en`）遊玩介面＋18 語系系統殼與 `tools/directory-names.json`；其他語系遊玩內文暫回落至英文，待 Beta 轉正前再補齊。
 - 題庫策略：內建 88 題不易隨物價通膨過時的物理／日常規格／飲食淨重／運動標準／世界工程常識；並在「？」內建「貼上自訂題目清單」（`題目 | 答案 | 單位 | 最小值 | 最大值`）。
 
@@ -31,11 +31,12 @@
 - Local 清單登記：已執行 `catalog.mjs --add life-dial "生活神算"`（`--refresh` 因 4417 服務當下未啟動回報 `fetch failed`，可於服務啟動後重整）。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：13/13 PASS（含 18 語系殼、88 題雙語題庫、離線單檔、`sw.js` 一致性、`feedback` 與 `moreApps` 白名單、GoatCounter 範圍與隱私隔離）。
-- `node tools/stability-lint.mjs life-dial --strict`：PASS（0 error, 0 warn）。
-- `node tools/stability-smoke.mjs life-dial`：PASS（5/5 gates）。
-- 深度端到端 CDP 自測（Edge headless）：PASS（`zh-TW`/`en`/`de`/`ar` RTL 桌機 `1280x800` 與手機 `390x844` 零水平溢位、3 題完整流程、隱藏他人交棒彈窗、SVG 尺規揭曉、自訂題庫匯入與重載留存、`file://` 實開 `offline.html`，0 console.error / 0 pageerror）。
-- 正式站驗證（經官方 GitHub Pages Anycast IP `185.199.108.153` 驗證，註記本機 DNS 當下將 `peterkuo.github.io` 異常解析至 `202.39.62.156` 導致預設連線逾時）：`/`、`version.js`（`v001`）、`offline.html`（188,826 bytes）、`icons/app-512.png`（50,040 bytes）、`history/index.json`（`[]`）皆回傳 `200 OK`。
+- **v002 · Beta 修繕摘要（2026-12-26 依 `docs/REVIEW.md`）**：
+  - 封死盲估模式 `#turnStrip` 偷看／直接覆寫漏洞：已鎖定玩家改顯鎖頭 SVG，點擊改彈 `#reestModal` 二次確認並重設回中位數，絕不載入前手數值。
+  - 手機 `#screen-play` 單屏瘦身：移除重複 `.readout-frame`（以轉盤中央 `#dialCenterVal`＋`#readoutUnit` 為唯一讀數）、防止 `@media (max-width: 480px)` `.topbar` 折行、縮緊間距與轉盤至 `228px`，並將 `#btnShareApp` 收進「？」說明頁；390×844 實測 `.topbar` 高度 53px、`#btnLockGuess` 底部 675px（一屏內免捲動、零水平溢位）。
+  - 轉盤物理止檔＋自適應圈數（大跨度題不再轉十圈）＋友善刻度提示；揭曉頁 `#revealResults` 補齊與 `#revealRuler` 一致的 `#1`/`#2` 色塊玩家編號；Session 級不重複出題記憶；自訂題庫重載自動回填 `#customInput`、`computeAutoStep` 確保整數題與任意小數答案皆可精確選中；R098 Top Layer Popover Toast ＋ R099 清除自訂題庫 Undo 復原。
+  - 驗證結果：`node tools/offline.mjs` 重建離線檔、`node --test tools/verify.mjs` 13/13 PASS、`stability-lint.mjs life-dial` 0 error / 0 warn、`stability-smoke.mjs life-dial` 5/5 gates PASS、Edge CDP E2E 實測（390×844 單屏、盲估防偷看、揭曉編號、自訂題庫回填與 Undo）全數 PASS。
+- 歷史首版（v001）實測紀錄：13/13 verify、stability-lint/smoke、多語 RTL 與正式站 Anycast 200 OK 皆通過。
 - 實機待測：iPhone Safari / Android Chrome 的棘輪轉盤觸控震動與 WebAudio 音效喚醒。
 
 ## 已知限制與下一步

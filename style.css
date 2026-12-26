@@ -608,7 +608,7 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -620,6 +620,13 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.turn-pill .lock-ico {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0.78;
 }
 
 .turn-pill .dot {
@@ -679,30 +686,11 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   max-width: 34ch;
 }
 
-.readout-frame {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 18px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--line-strong);
-  background: var(--bg);
-  min-width: min(100%, 220px);
-}
-
-.readout-num {
-  font-size: clamp(1.9rem, 7vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-}
-
 .readout-unit {
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--accent);
+  line-height: 1.1;
 }
 
 .range-caption {
@@ -714,17 +702,17 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 14px 16px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .dial-wrap {
   position: relative;
-  width: min(100%, 300px);
+  width: min(100%, 284px);
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -748,7 +736,7 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
 
 .dial-center-readout {
   position: absolute;
-  inset: 28%;
+  inset: 23%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -759,17 +747,19 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
 }
 
 .center-value {
-  font-size: clamp(1.2rem, 4.4vw, 1.55rem);
+  font-size: clamp(1.55rem, 5.4vw, 2.15rem);
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.1;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .center-hint {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   line-height: 1.25;
   color: var(--muted);
-  max-width: 12ch;
+  max-width: 14ch;
+  margin-top: 2px;
 }
 
 .scrubber-box {
@@ -1007,6 +997,20 @@ html[dir="rtl"] .toggle-row input:checked + .toggle-track .toggle-thumb {
   flex-wrap: wrap;
 }
 
+.res-player-id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
 .res-name {
   font-weight: 700;
   font-size: 0.94rem;
@@ -1221,6 +1225,15 @@ dialog#helpDialog::backdrop {
   cursor: pointer;
 }
 
+.help-share-row {
+  margin-bottom: 12px;
+}
+
+.help-share-btn {
+  min-height: 44px;
+  font-size: 0.88rem;
+}
+
 .guide-sections p {
   margin: 0 0 8px;
   font-size: 0.9rem;
@@ -1411,8 +1424,11 @@ dialog#helpDialog::backdrop {
 /* ==================== TOAST & ERROR BOUNDARY ==================== */
 .toast {
   position: fixed;
+  inset: auto;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 16px);
   background: var(--ink);
   color: var(--surface);
@@ -1420,17 +1436,44 @@ dialog#helpDialog::backdrop {
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   opacity: 0;
   pointer-events: none;
   z-index: 60;
   max-width: calc(100% - 32px);
   text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.toast[popover]:not(:popover-open):not(.show) {
+  display: none;
 }
 
 .toast.show {
   opacity: 1;
+  pointer-events: auto;
   transform: translate(-50%, 0);
+}
+
+.toast-undo {
+  min-height: 30px;
+  padding: 2px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.toast-undo:hover {
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .error-boundary {
@@ -1478,8 +1521,38 @@ dialog#helpDialog::backdrop {
 }
 
 @media (max-width: 480px) {
+  .app-shell {
+    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 18px);
+  }
   .topbar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .brand-group {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .brand-name {
+    font-size: 0.96rem;
+  }
+  .release {
+    font-size: 0.66rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-actions {
+    gap: 4px;
+  }
+  .icon-btn {
+    padding: 0 8px;
+  }
+  #language {
+    min-width: 82px;
+    max-width: 94px;
+    padding: 0 6px;
+    font-size: 0.78rem;
   }
   .players-row {
     flex-direction: column;
@@ -1491,8 +1564,36 @@ dialog#helpDialog::backdrop {
   .pack-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  #screen-play {
+    gap: 8px;
+  }
+  .prompt-card {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  .question-text {
+    font-size: clamp(1.06rem, 4.1vw, 1.24rem);
+    line-height: 1.28;
+  }
+  .dial-stage {
+    padding: 10px 12px;
+    gap: 8px;
+  }
   .dial-wrap {
-    width: min(100%, 272px);
+    width: min(100%, 228px);
+  }
+  .center-hint {
+    display: none;
+  }
+  .range-slider {
+    height: 30px;
+  }
+  .nudge-btn {
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+  #btnLockGuess {
+    min-height: 48px;
   }
 }
 
